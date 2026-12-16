@@ -781,8 +781,9 @@ var photoSlots = {};
   /* Minimize: shrink the toolbar to one small button; music keeps playing */
   document.getElementById("mmin").addEventListener("click", () => { dock.classList.add("min"); dock.classList.remove("open"); document.getElementById("mrestore").focus(); });
   document.getElementById("mrestore").addEventListener("click", () => { dock.classList.remove("min"); document.getElementById("mmin").focus(); });
-  fetch("/api/music", { cache: "no-store" }).then((r) => r.ok ? r.json() : { tracks: [] }).then((d) => {
+  fetch("/api/music", { cache: "no-store" }).then((r) => r.ok ? r.json() : { tracks: [] }).catch(() => ({ tracks: [] })).then((d) => {
     tracks = (d.tracks || []).filter((t) => /^[A-Za-z0-9_-]{11}$/.test(t));
+    if (!tracks.length) tracks = ["fxdJInWWGtU"]; /* default song chosen by the family */
     if (tracks.length) { pill.hidden = false; setUI(); start(); }
   }).catch(() => {});
 
