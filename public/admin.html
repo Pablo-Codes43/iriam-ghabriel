@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Add photos · In Loving Memory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,800..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#18130F;color:#F4EBDD;font:16px/1.6 Inter,system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:48px 20px 80px;display:flex;flex-direction:column;gap:32px}
+h1{margin:0;font:900 clamp(32px,5vw,52px)/1 Archivo,sans-serif;text-transform:uppercase;letter-spacing:-.02em}
+h2{margin:0 0 14px;font:800 18px/1.2 Archivo,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#F2C9A4}
+p{margin:0;color:#D6C9B7}
+label{font-size:14px;color:#D6C9B7}
+input[type=password]{font:inherit;color:#F4EBDD;background:#211A15;border:1px solid #4A3E35;border-radius:12px;padding:0 16px;height:48px;width:100%;max-width:360px}
+input:focus,button:focus-visible{outline:2px solid #F2C9A4;outline-offset:2px}
+.keyrow{display:flex;flex-direction:column;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+.slot{background:#211A15;border:1px solid #3A3029;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.thumb{aspect-ratio:4/3;background:#2C241E;display:flex;align-items:center;justify-content:center;color:#8F8273;font-size:13px}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.meta{padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px}
+.name{font-size:14px;font-weight:600;color:#F4EBDD}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #4A3E35;background:transparent;color:#F4EBDD;font:500 14px Inter,sans-serif;cursor:pointer}
+.btn.primary{background:#F4EBDD;color:#18130F;border-color:#F4EBDD}
+.file{position:absolute;width:1px;height:1px;opacity:0}
+.status{min-height:1.6em;color:#F2C9A4}
+a{color:#F2C9A4}
+</style>
+</head>
+<body>
+<main>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <h1>Add photos</h1>
+    <p>Choose a spot, then pick a photo. It shows up on the memorial page right away. <a href="/">Open the memorial page</a></p>
+  </div>
+  <div class="keyrow">
+    <label for="key">Family key</label>
+    <input id="key" type="password" autocomplete="off">
+  </div>
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+  <section style="display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0">Music · instrumental playlist</h2>
+    <p>Paste YouTube links, one per line, in the order they should play. A "Play music" button appears on the memorial page.</p>
+    <label for="music">YouTube links</label>
+    <textarea id="music" rows="7" style="font:inherit;color:#F4EBDD;background:#211A15;border:1px solid #4A3E35;border-radius:12px;padding:12px 16px;width:100%;resize:vertical" placeholder="https://www.youtube.com/watch?v=…"></textarea>
+    <div><button type="button" class="btn primary" id="musicSave">Save playlist</button></div>
+  </section>
+  <div id="sections"></div>
+</main>
+<script>
+const SECTIONS = [
+  { title: "Scene 1 · Iriam Ghabriel / In loving memory", slots: [["s1-bg","Background (black & white)"],["s1-1","Large center"],["s1-2","Top left"],["s1-3","Bottom right"],["s1-4","Top right"]] },
+  { title: "Scene 2 · Forever / In our hearts", slots: [["s2-bg","Background (black & white)"],["s2-1","Left tall"],["s2-2","Center"],["s2-3","Top right"],["s2-4","Bottom right"]] },
+  { title: "Scene 3 · Beloved / And deeply missed", slots: [["s3-bg","Background (black & white)"],["s3-1","Top left"],["s3-2","Center tall"],["s3-3","Right"],["s3-4","Bottom right"]] },
+  { title: "Scene 4 · Always / Remembered", slots: [["s4-bg","Background (black & white)"],["s4-1","Left tall"],["s4-2","Large center (main)"],["s4-3","Top right"],["s4-4","Top center strip"]] },
+  { title: "Memory pages", slots: [["mp","His photo behind each memory (when the memory has no photo)"]] },
+  { title: "Photo gallery", slots: [["g1","Photo 1"],["g2","Photo 2"],["g3","Photo 3"],["g4","Photo 4"],["g5","Photo 5"],["g6","Photo 6"]] }
+];
+const keyInput = document.getElementById("key");
+const statusEl = document.getElementById("status");
+try { keyInput.value = localStorage.getItem("memorial-key") || ""; } catch (e) {}
+keyInput.addEventListener("change", () => { try { localStorage.setItem("memorial-key", keyInput.value.trim()); } catch (e) {} });
+
+function el(tag, attrs, text) {
+  const n = document.createElement(tag);
+  if (attrs) for (const k in attrs) { if (k === "class") n.className = attrs[k]; else n.setAttribute(k, attrs[k]); }
+  if (text != null) n.textContent = text;
+  return n;
+}
+const thumbs = {};
+const box = document.getElementById("sections");
+SECTIONS.forEach((sec) => {
+  const s = el("section");
+  s.appendChild(el("h2", null, sec.title));
+  const grid = el("div", { class: "grid" });
+  sec.slots.forEach(([id, name]) => {
+    const card = el("div", { class: "slot" });
+    const th = el("div", { class: "thumb" }, "Empty");
+    thumbs[id] = th;
+    const meta = el("div", { class: "meta" });
+    meta.appendChild(el("span", { class: "name" }, name));
+    const btns = el("div", { class: "btns" });
+    const inp = el("input", { type: "file", accept: "image/*", class: "file", id: "f-" + id });
+    const pick = el("label", { class: "btn primary", for: "f-" + id }, "Choose photo");
+    const rm = el("button", { type: "button", class: "btn" }, "Remove");
+    inp.addEventListener("change", () => { if (inp.files[0]) upload(id, name, inp.files[0]); inp.value = ""; });
+    rm.addEventListener("click", () => removeSlot(id, name));
+    btns.append(inp, pick, rm);
+    meta.appendChild(btns);
+    card.append(th, meta);
+    grid.appendChild(card);
+  });
+  s.appendChild(grid);
+  box.appendChild(s);
+  box.appendChild(el("div", { style: "height:28px" }));
+});
+
+function setThumb(id, url) {
+  const th = thumbs[id]; if (!th) return;
+  th.replaceChildren();
+  if (url && /^https:\/\//.test(url)) th.appendChild(el("img", { src: url, alt: "" })); else th.textContent = "Empty";
+}
+async function load() {
+  try {
+    const r = await fetch("/api/photos?fresh=" + Date.now(), { cache: "no-store" });
+    const d = await r.json();
+    Object.keys(thumbs).forEach((k) => setThumb(k, (d.slots || {})[k]));
+  } catch (e) { statusEl.textContent = "Couldn't load the current photos."; }
+}
+async function toJpeg(file) {
+  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => createImageBitmap(file));
+  const scale = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.86);
+}
+async function upload(id, name, file) {
+  const key = keyInput.value.trim();
+  if (!key) { statusEl.textContent = "Type the family key first."; keyInput.focus(); return; }
+  statusEl.textContent = "Uploading " + name + "…";
+  try {
+    const photo = await toJpeg(file);
+    const r = await fetch("/api/photos", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-key": key }, body: JSON.stringify({ slot: id, photo }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || "Upload failed.");
+    try { localStorage.setItem("memorial-key", key); } catch (e) {}
+    setThumb(id, d.url);
+    statusEl.textContent = name + " is updated on the memorial page.";
+  } catch (e) { statusEl.textContent = e.message; }
+}
+async function removeSlot(id, name) {
+  const key = keyInput.value.trim();
+  if (!key) { statusEl.textContent = "Type the family key first."; keyInput.focus(); return; }
+  statusEl.textContent = "Removing " + name + "…";
+  try {
+    const r = await fetch("/api/photos", { method: "DELETE", headers: { "Content-Type": "application/json", "x-admin-key": key }, body: JSON.stringify({ slot: id }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || "Couldn't remove it.");
+    setThumb(id, null);
+    statusEl.textContent = name + " removed.";
+  } catch (e) { statusEl.textContent = e.message; }
+}
+load();
+const musicBox = document.getElementById("music");
+fetch("/api/music?fresh=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((d) => { musicBox.value = (d.tracks || []).map((id) => "https://www.youtube.com/watch?v=" + id).join("\n"); }).catch(() => {});
+document.getElementById("musicSave").addEventListener("click", async () => {
+  const key = keyInput.value.trim();
+  if (!key) { statusEl.textContent = "Type the family key first."; keyInput.focus(); return; }
+  statusEl.textContent = "Saving playlist…";
+  try {
+    const links = musicBox.value.split(/\s+/).filter(Boolean);
+    const r = await fetch("/api/music", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-key": key }, body: JSON.stringify({ links }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || "Couldn't save the playlist.");
+    try { localStorage.setItem("memorial-key", key); } catch (e) {}
+    musicBox.value = d.tracks.map((id) => "https://www.youtube.com/watch?v=" + id).join("\n");
+    statusEl.textContent = "Playlist saved: " + d.tracks.length + " track" + (d.tracks.length === 1 ? "" : "s") + (d.bad && d.bad.length ? ". These links weren't recognized: " + d.bad.join(", ") : ".");
+  } catch (e) { statusEl.textContent = e.message; }
+});
+</script>
+</body>
+</html>

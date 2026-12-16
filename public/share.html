@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Share a memory of Iriam Ghabriel Arenas</title>
+<meta name="description" content="Share a memory of Iriam Ghabriel Arenas with the family.">
+<script>
+(function () {
+  var saved = null; try { saved = localStorage.getItem("memorial-lang"); } catch (e) {}
+  var nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
+  window.LANG = saved || (nav.indexOf("es") === 0 ? "es" : "en");
+  document.documentElement.lang = window.LANG;
+  if (!saved && window.LANG !== "es") document.documentElement.className += " i18n-wait";
+  var geo = saved || window.LANG === "es" ? Promise.resolve() :
+    Promise.race([fetch("/api/geo").then(function (r) { return r.json(); }).then(function (d) { if (d.country === "MX") window.LANG = "es"; }).catch(function () {}),
+                  new Promise(function (r) { setTimeout(r, 900); })]);
+  window.LANG_READY = geo.then(function () { document.documentElement.lang = window.LANG; return window.LANG; });
+})();
+</script>
+<style>html.i18n-wait body{visibility:hidden}.langlink{position:absolute;top:14px;right:14px;z-index:2;min-width:44px;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(18,14,11,.5);color:#fff;font:700 12px/1 Inter,sans-serif;letter-spacing:.08em;cursor:pointer;padding:0 12px}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Allison&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ground:#18130F;--ground2:#211A15;--card:#241C17;--ink:#F4EBDD;--soft:#D6C9B7;--muted:#BFB2A0;--accent:#F2C9A4;--line:#4A3E35}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:var(--ground);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column}
+.hero{position:relative;height:200px;overflow:hidden;flex:none}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;filter:sepia(.2) saturate(1.05)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,19,15,.15),var(--ground))}
+.hero .who{position:absolute;left:24px;right:24px;bottom:12px;z-index:1}
+.script{font-family:'Allison',cursive;font-weight:400}
+.hero .s{margin:0;font-size:34px;line-height:.9;color:var(--accent)}
+.hero h1{margin:0;font:900 30px/1 Archivo,sans-serif;text-transform:uppercase;letter-spacing:-.01em}
+main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:20px 24px 40px;display:flex;flex-direction:column;gap:24px}
+.progress{display:flex;gap:6px}
+.progress i{flex:1;height:4px;border-radius:2px;background:#3A3029;transition:background .3s}
+.progress i.on{background:var(--accent)}
+.step{display:flex;flex-direction:column;gap:16px;animation:in .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes in{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.count{margin:0;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+h2{margin:0;font:900 clamp(28px,7vw,40px)/1.02 Archivo,sans-serif;text-transform:uppercase;letter-spacing:-.01em}
+.hint{margin:0;color:var(--muted);font-size:15px}
+label.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+input[type=text],textarea{width:100%;font:inherit;font-size:18px;color:var(--ink);background:var(--ground2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+input[type=text]{height:56px}
+textarea{min-height:200px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible,a:focus-visible,label.btn:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--soft);font:500 15px Inter,sans-serif;cursor:pointer}
+.chip:hover{border-color:var(--accent);color:var(--ink)}
+.nav{display:flex;gap:12px;align-items:center;margin-top:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 26px;border-radius:999px;font:600 16px Inter,sans-serif;text-decoration:none;border:0;cursor:pointer}
+.btn.primary{background:var(--accent);color:#18130F;flex:1}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn[disabled]{opacity:.6;cursor:default}
+.file{position:absolute;width:1px;height:1px;opacity:0}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.thumb{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:var(--card)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb button{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(18,14,11,.75);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.add{aspect-ratio:1/1;border-radius:12px;border:1.5px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--soft);font-size:14px;cursor:pointer;text-align:center;padding:8px}
+.add svg{color:var(--accent)}
+.status{margin:0;min-height:1.6em;color:var(--accent)}
+.hp{position:absolute;left:-9999px}
+.done{align-items:flex-start}
+.done .big{margin:0;font-size:56px;line-height:.9;color:var(--accent)}
+.preview{width:100%;background:var(--card);border:1px solid #3A3029;border-radius:20px;overflow:hidden}
+.preview img{width:100%;max-height:320px;object-fit:cover;display:block}
+.preview .b{padding:20px 22px;display:flex;flex-direction:column;gap:8px}
+.preview .m{margin:0;white-space:pre-wrap}
+.preview .w{margin:0;font-size:14px;color:var(--muted)}
+.preview .w b{color:var(--accent);font-weight:600}
+.stack{display:flex;flex-direction:column;gap:12px;width:100%}
+.stack .btn{width:100%}
+footer{padding:0 24px 32px;text-align:center;font-size:14px;color:var(--muted)}
+footer a{color:var(--accent)}
+@media (min-width:700px){.hero{height:260px}.hero h1{font-size:40px}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <button type="button" class="langlink" id="langbtn">ES</button>
+  <img id="heroimg" alt="" hidden>
+  <div class="who"><p class="script s">In loving memory of</p><h1>Iriam Ghabriel</h1></div>
+</div>
+
+<main>
+  <div class="progress" id="progress" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+  <form id="form" novalidate>
+    <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" type="text" tabindex="-1" autocomplete="off"></div>
+
+    <section class="step" data-step="0">
+      <p class="count">Step 1 of 4</p>
+      <h2><label for="name">What's your name?</label></h2>
+      <input id="name" type="text" maxlength="80" autocomplete="name" enterkeyhint="next">
+      <p class="status" data-err></p>
+      <div class="nav"><button type="button" class="btn primary" data-next>Next</button></div>
+    </section>
+
+    <section class="step" data-step="1" hidden>
+      <p class="count">Step 2 of 4</p>
+      <h2><label for="relation">How did you know him?</label></h2>
+      <input id="relation" type="text" maxlength="80" enterkeyhint="next" placeholder="Uncle, classmate, friend…">
+      <div class="chips" id="chips">
+        <button type="button" class="chip">Family</button><button type="button" class="chip">Friend</button><button type="button" class="chip">Classmate</button><button type="button" class="chip">Neighbor</button><button type="button" class="chip">Coworker</button>
+      </div>
+      <div class="nav"><button type="button" class="btn ghost" data-back>Back</button><button type="button" class="btn primary" data-next>Next</button></div>
+    </section>
+
+    <section class="step" data-step="2" hidden>
+      <p class="count">Step 3 of 4</p>
+      <h2><label for="message">Share your memory</label></h2>
+      <p class="hint">A moment, a story, something he said, or a few words for the family.</p>
+      <textarea id="message" maxlength="2000"></textarea>
+      <p class="status" data-err></p>
+      <div class="nav"><button type="button" class="btn ghost" data-back>Back</button><button type="button" class="btn primary" data-next>Next</button></div>
+    </section>
+
+    <section class="step" data-step="3" hidden>
+      <p class="count">Step 4 of 4</p>
+      <h2>Add photos</h2>
+      <p class="hint">Optional. Up to 6 photos.</p>
+      <div class="thumbs" id="thumbs"></div>
+      <input id="photos" class="file" type="file" accept="image/*" multiple>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <div class="nav"><button type="button" class="btn ghost" data-back>Back</button><button type="submit" class="btn primary" id="submit">Share memory</button></div>
+      <button type="button" class="btn ghost" id="delBtn" style="color:#FFB4A6;border-color:#6A3A30" hidden>Delete this memory</button>
+    </section>
+  </form>
+
+  <section class="step done" id="done" hidden>
+    <p class="script big" id="doneTitle">Thank you</p>
+    <h2 id="doneHead">Your memory is live</h2>
+    <div class="preview" id="preview"></div>
+    <div class="stack">
+      <a class="btn primary" id="seeLive" href="/">See it live</a>
+      <button type="button" class="btn ghost" id="editBtn">Edit my memory</button>
+      <a class="btn ghost" href="/share.html">Share another memory</a>
+    </div>
+  </section>
+
+  <section class="step" id="denied" hidden>
+    <h2>This memory can't be changed here</h2>
+    <p class="hint">A memory can only be edited from the phone or computer that shared it.</p>
+    <a class="btn primary" href="/share.html">Share a new memory</a>
+  </section>
+</main>
+<footer><a href="/">Open the memorial page</a></footer>
+
+<script>
+LANG_READY.then(function () {
+const ES = {
+  "Share a memory of Iriam Ghabriel Arenas": "Comparte un recuerdo de Iriam Ghabriel Arenas",
+  "In loving memory of": "En memoria de", "Step 1 of 4": "Paso 1 de 4", "Step 2 of 4": "Paso 2 de 4", "Step 3 of 4": "Paso 3 de 4", "Step 4 of 4": "Paso 4 de 4",
+  "What's your name?": "¿Cómo te llamas?", "Next": "Siguiente", "Back": "Atrás",
+  "How did you know him?": "¿Cómo lo conociste?", "Uncle, classmate, friend…": "Tío, compañero de clase, amigo…",
+  "Family": "Familia", "Friend": "Amigo", "Classmate": "Compañero de clase", "Neighbor": "Vecino", "Coworker": "Compañero de trabajo",
+  "Share your memory": "Comparte tu recuerdo",
+  "A moment, a story, something he said, or a few words for the family.": "Un momento, una historia, algo que dijo o unas palabras para la familia.",
+  "Add photos": "Agrega fotos", "Add more": "Agregar más", "Optional. Up to 6 photos.": "Opcional. Hasta 6 fotos.",
+  "Share memory": "Compartir recuerdo", "Delete this memory": "Borrar este recuerdo",
+  "Thank you": "Gracias", "Your memory is live": "Tu recuerdo ya está publicado", "Your memory is updated": "Tu recuerdo se actualizó", "Saved": "Guardado",
+  "See it live": "Verlo en el sitio", "Edit my memory": "Editar mi recuerdo", "Share another memory": "Compartir otro recuerdo",
+  "This memory can't be changed here": "Este recuerdo no se puede cambiar aquí",
+  "A memory can only be edited from the phone or computer that shared it.": "Un recuerdo solo se puede editar desde el celular o la computadora con que se compartió.",
+  "Share a new memory": "Compartir un recuerdo nuevo", "Open the memorial page": "Abrir la página del memorial", "Leave this empty": "Deja esto vacío",
+  "Please add your name.": "Escribe tu nombre, por favor.", "Please write your memory.": "Escribe tu recuerdo, por favor.",
+  "Preparing photos…": "Preparando fotos…", "Save changes": "Guardar cambios", "Saving…": "Guardando…", "Sharing…": "Compartiendo…",
+  "Something went wrong. Please try again.": "Algo salió mal. Inténtalo de nuevo.",
+  "Tap again to delete for good": "Toca otra vez para borrarlo definitivamente", "Deleting…": "Borrando…", "Couldn't delete it.": "No se pudo borrar.",
+  "Photo": "Foto", "Remove photo": "Quitar foto", "photos": "fotos",
+  "Please add your name and your memory.": "Escribe tu nombre y tu recuerdo, por favor.",
+  "Too many memories from this connection. Please try again in a few minutes.": "Demasiados recuerdos desde esta conexión. Inténtalo de nuevo en unos minutos.",
+  "Those photos are too large. Try fewer photos.": "Esas fotos son demasiado grandes. Prueba con menos fotos.",
+  "A photo could not be read. Please try another.": "No se pudo leer una foto. Prueba con otra.",
+  "That memory could not be found.": "No se encontró ese recuerdo.",
+  "This memory can only be changed from the phone that shared it.": "Este recuerdo solo se puede cambiar desde el celular con que se compartió.",
+  "This memory can only be deleted from the phone that shared it, or by the family.": "Este recuerdo solo lo puede borrar quien lo compartió, desde su celular, o la familia."
+};
+const T = (s) => (LANG === "es" && ES[s] != null ? ES[s] : s);
+if (LANG === "es") {
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach((n) => { const k = n.nodeValue.trim(); if (k && ES[k] != null && !n.parentElement.closest("script,style")) n.nodeValue = n.nodeValue.replace(k, ES[k]); });
+  document.querySelectorAll("[aria-label],[placeholder]").forEach((e) => ["aria-label", "placeholder"].forEach((a) => { const v = e.getAttribute(a); if (v && ES[v] != null) e.setAttribute(a, ES[v]); }));
+}
+document.title = T("Share a memory of Iriam Ghabriel Arenas");
+(function () {
+  const b = document.getElementById("langbtn");
+  b.textContent = LANG === "es" ? "EN" : "ES";
+  b.setAttribute("aria-label", LANG === "es" ? "View in English" : "Ver en español");
+  b.addEventListener("click", () => { try { localStorage.setItem("memorial-lang", LANG === "es" ? "en" : "es"); } catch (e) {} location.reload(); });
+})();
+document.documentElement.classList.remove("i18n-wait");
+
+const MAX = 6;
+const $ = (id) => document.getElementById(id);
+const steps = [...document.querySelectorAll("[data-step]")];
+const bars = [...$("progress").children];
+let step = 0, photos = [], editing = null, sending = false;
+
+function mine() { try { return JSON.parse(localStorage.getItem("memorial-mine") || "{}"); } catch (e) { return {}; } }
+function saveMine(id, key) { try { const m = mine(); m[id] = key; localStorage.setItem("memorial-mine", JSON.stringify(m)); } catch (e) {} }
+
+function go(i) {
+  step = i;
+  steps.forEach((s, k) => { s.hidden = k !== i; });
+  bars.forEach((b, k) => b.classList.toggle("on", k <= i));
+  const f = steps[i].querySelector("input[type=text],textarea");
+  if (f) setTimeout(() => f.focus({ preventScroll: true }), 50);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function err(i, msg) { const e = steps[i].querySelector("[data-err]"); if (e) e.textContent = msg; }
+function next() {
+  if (step === 0 && !$("name").value.trim()) { err(0, T("Please add your name.")); return; }
+  if (step === 2 && !$("message").value.trim()) { err(2, T("Please write your memory.")); return; }
+  err(step, ""); go(Math.min(step + 1, steps.length - 1));
+}
+document.querySelectorAll("[data-next]").forEach((b) => b.addEventListener("click", next));
+document.querySelectorAll("[data-back]").forEach((b) => b.addEventListener("click", () => go(Math.max(0, step - 1))));
+["name", "relation"].forEach((id) => $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); next(); } }));
+$("chips").addEventListener("click", (e) => { if (e.target.matches(".chip")) { $("relation").value = e.target.textContent; next(); } });
+
+/* ---------- Photos ---------- */
+function renderThumbs() {
+  const box = $("thumbs"); box.replaceChildren();
+  photos.forEach((src, i) => {
+    const t = document.createElement("div"); t.className = "thumb";
+    const img = document.createElement("img"); img.src = src; img.alt = T("Photo") + " " + (i + 1);
+    const rm = document.createElement("button"); rm.type = "button"; rm.setAttribute("aria-label", T("Remove photo") + " " + (i + 1));
+    rm.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    rm.addEventListener("click", () => { photos.splice(i, 1); renderThumbs(); });
+    t.append(img, rm); box.appendChild(t);
+  });
+  if (photos.length < MAX) {
+    const add = document.createElement("label"); add.className = "add"; add.htmlFor = "photos";
+    add.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>' + (photos.length ? T("Add more") : T("Add photos")) + "</span>";
+    box.appendChild(add);
+  }
+}
+async function toJpeg(file) {
+  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => createImageBitmap(file));
+  const scale = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.82);
+}
+$("photos").addEventListener("change", async () => {
+  const files = [...$("photos").files].slice(0, MAX - photos.length);
+  $("photos").value = "";
+  if (!files.length) return;
+  $("status").textContent = T("Preparing photos…");
+  for (const f of files) { try { photos.push(await toJpeg(f)); } catch (e) {} renderThumbs(); }
+  $("status").textContent = "";
+});
+renderThumbs();
+
+/* ---------- Send ---------- */
+function showDone(m, edited) {
+  $("form").hidden = true; $("progress").hidden = true;
+  $("done").hidden = false;
+  $("doneTitle").textContent = edited ? T("Saved") : T("Thank you");
+  $("doneHead").textContent = edited ? T("Your memory is updated") : T("Your memory is live");
+  const p = $("preview"); p.replaceChildren();
+  if (m.photos && m.photos[0]) { const i = document.createElement("img"); i.src = m.photos[0]; i.alt = ""; p.appendChild(i); }
+  const b = document.createElement("div"); b.className = "b";
+  const t = document.createElement("p"); t.className = "m"; t.textContent = m.message;
+  const w = document.createElement("p"); w.className = "w"; const n = document.createElement("b"); n.textContent = m.name; w.appendChild(n);
+  if (m.relation) w.append(" · " + m.relation);
+  if (m.photos && m.photos.length > 1) w.append(" · " + m.photos.length + " " + T("photos"));
+  b.append(t, w); p.appendChild(b);
+  $("seeLive").href = "/#memory-" + m.id;
+  $("editBtn").onclick = () => { location.href = "/share.html?edit=" + encodeURIComponent(m.id); };
+  window.scrollTo({ top: 0 });
+}
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (sending) return;
+  if (step !== 3) { next(); return; }
+  const name = $("name").value.trim(), message = $("message").value.trim();
+  if (!name) { go(0); err(0, T("Please add your name.")); return; }
+  if (!message) { go(2); err(2, T("Please write your memory.")); return; }
+  sending = true; $("submit").disabled = true;
+  $("status").textContent = editing ? T("Saving…") : T("Sharing…");
+  try {
+    const body = { name, relation: $("relation").value.trim(), message, photos, website: $("website").value };
+    if (editing) { body.id = editing.id; body.key = editing.key; }
+    const r = await fetch("/api/memories", { method: editing ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(T(d.error || "Something went wrong. Please try again."));
+    if (!d.memory) throw new Error(T("Something went wrong. Please try again."));
+    if (d.key) saveMine(d.memory.id, d.key);
+    showDone(d.memory, !!editing);
+  } catch (e2) { $("status").textContent = e2.message; }
+  finally { sending = false; $("submit").disabled = false; }
+});
+
+/* ---------- His photo at the top ---------- */
+fetch("/api/photos", { cache: "no-store" }).then((r) => r.json()).then((d) => {
+  const s = d.slots || {}; const u = s.mp || s["s1-1"];
+  if (u && /^https:\/\//.test(u)) { $("heroimg").src = u; $("heroimg").hidden = false; }
+}).catch(() => {});
+
+/* ---------- Edit mode: /share.html?edit=<id> ---------- */
+(async function () {
+  const id = new URLSearchParams(location.search).get("edit");
+  if (!id) { go(0); return; }
+  const key = mine()[id];
+  if (!key) { $("form").hidden = true; $("progress").hidden = true; $("denied").hidden = false; return; }
+  try {
+    const d = await (await fetch("/api/memories", { cache: "no-store" })).json();
+    const m = (d.memories || []).find((x) => x.id === id);
+    if (!m) throw new Error();
+    editing = { id, key };
+    $("name").value = m.name; $("relation").value = m.relation || ""; $("message").value = m.message;
+    photos = (m.photos || []).slice(0, MAX); renderThumbs();
+    $("submit").textContent = T("Save changes");
+    const delBtn = $("delBtn"); delBtn.hidden = false;
+    let armed = false;
+    delBtn.addEventListener("click", async () => {
+      if (!armed) { armed = true; delBtn.textContent = T("Tap again to delete for good"); setTimeout(() => { armed = false; delBtn.textContent = T("Delete this memory"); }, 4000); return; }
+      delBtn.disabled = true; delBtn.textContent = T("Deleting…");
+      try {
+        const r = await fetch("/api/memories", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, key }) });
+        const d2 = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(T(d2.error || "Couldn't delete it."));
+        try { const mm = mine(); delete mm[id]; localStorage.setItem("memorial-mine", JSON.stringify(mm)); } catch (e) {}
+        location.href = "/#share";
+      } catch (e3) { delBtn.disabled = false; delBtn.textContent = e3.message; }
+    });
+    document.querySelectorAll(".count").forEach((c) => { c.textContent = LANG === "es" ? c.textContent.replace("Paso", "Editando · paso") : c.textContent.replace("Step", "Editing · step"); });
+    go(0);
+  } catch (e) { go(0); }
+})();
+});
+</script>
+</body>
+</html>
