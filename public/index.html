@@ -992,15 +992,17 @@ function openMemory(id, auto) {
   const scroller = matchMedia("(max-width:820px)").matches ? v : t;
   let readUntil = 0, scrollRaf = 0, userScrolled = false;
   const stopScroll = () => { userScrolled = true; cancelAnimationFrame(scrollRaf); readUntil = Math.max(readUntil, Date.now() + 20000); };
+  scroller.scrollTop = 0;
   ["wheel", "touchstart", "keydown"].forEach((ev) => scroller.addEventListener(ev, stopScroll, { passive: true }));
   setTimeout(() => {
     if (!viewer || viewer.el !== v) return;
     const extra = scroller.scrollHeight - scroller.clientHeight;
     if (extra < 24) return;
     const SPEED = 24; /* pixels per second */
-    readUntil = Date.now() + 2500 + (extra / SPEED) * 1000 + 4000;
-    let last = 0, y = scroller.scrollTop;
-    const start = Date.now() + 2500;
+    readUntil = Date.now() + 5000 + (extra / SPEED) * 1000 + 4000;
+    scroller.scrollTop = 0;
+    let last = 0, y = 0;
+    const start = Date.now() + 5000;
     const step = (now) => {
       if (!viewer || viewer.el !== v || userScrolled) return;
       if (Date.now() >= start && autoplay) {
