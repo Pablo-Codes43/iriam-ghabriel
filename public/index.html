@@ -271,7 +271,7 @@ body.locked{overflow:hidden}
 .qrpop .s{margin:0;font-family:Allison,cursive;font-size:30px;line-height:.9;color:#8A5A3C}
 @media (max-width:640px){.qrpop{width:150px;left:12px;bottom:12px;padding:10px}.qrpop .t{font-size:12px}.qrpop .s{font-size:24px}}
 /* While a memory is open, the QR card sits over the photo (right side), never over the words */
-body.locked .qrpop{left:28px;right:auto;bottom:110px;width:170px}
+body.locked .qrpop{display:none}
 @media (max-width:820px){body.locked .qrpop{display:none}}
 footer{padding:112px 24px 80px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
 /* ---------- Phones and tablets ---------- */
@@ -411,6 +411,7 @@ footer{padding:112px 24px 80px;text-align:center;display:flex;flex-direction:col
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
+<script src="/vendor/pico.js"></script>
 <script>
 LANG_READY.then(function () {
 /* =====================================================================
@@ -562,7 +563,69 @@ function el(tag, attrs, text) {
 }
 function picture(src, alt, tone, label) {
   if (!src) { const d = el("div", { class: "empty", "aria-hidden": "true", style: "background:" + tone }, label || ""); return d; }
-  return el("img", { src, alt: alt || "", loading: "eager" });
+  return fitPhoto(el("img", { src, alt: alt || "", loading: "eager" }));
+}
+/* Keep faces in frame: find the faces in each photo (pico.js face detector) and crop around them.
+   A photo whose shape is far from its card, or whose faces would not fit, is shown whole instead of being cut. */
+let picoReady = null;
+function loadPico() {
+  if (!picoReady) picoReady = fetch("/vendor/facefinder").then((r) => r.arrayBuffer()).then((b) => window.pico.unpack_cascade(new Int8Array(b)));
+  return picoReady;
+}
+const faceCache = new Map();
+function findFaces(src) {
+  if (faceCache.has(src)) return faceCache.get(src);
+  const p = new Promise((done) => {
+    if (!window.pico) return done(null);
+    const probe = new Image(); probe.crossOrigin = "anonymous";
+    probe.onload = async () => {
+      try {
+        const classify = await loadPico();
+        const W = Math.min(480, probe.naturalWidth), H = Math.round(probe.naturalHeight * W / probe.naturalWidth);
+        const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+        const g = cv.getContext("2d", { willReadFrequently: true }); g.drawImage(probe, 0, 0, W, H);
+        const rgba = g.getImageData(0, 0, W, H).data, gray = new Uint8Array(W * H);
+        for (let i = 0; i < W * H; i++) gray[i] = (2 * rgba[i * 4] + 7 * rgba[i * 4 + 1] + rgba[i * 4 + 2]) / 10;
+        let dets = window.pico.run_cascade({ pixels: gray, nrows: H, ncols: W, ldim: W }, classify, { shiftfactor: 0.1, minsize: Math.max(20, Math.round(Math.min(W, H) * 0.07)), maxsize: 1000, scalefactor: 1.1 });
+        dets = window.pico.cluster_detections(dets, 0.2).filter((d) => d[3] > 20);
+        if (!dets.length) return done(null);
+        let x0 = 1, y0 = 1, x1 = 0, y1 = 0;
+        dets.forEach(([r, c, s]) => { x0 = Math.min(x0, (c - s / 2) / W); x1 = Math.max(x1, (c + s / 2) / W); y0 = Math.min(y0, (r - s / 2) / H); y1 = Math.max(y1, (r + s / 2) / H); });
+        done({ x0: Math.max(0, x0), y0: Math.max(0, y0), x1: Math.min(1, x1), y1: Math.min(1, y1) });
+      } catch (e) { done(null); }
+    };
+    probe.onerror = () => done(null);
+    probe.src = /\.public\.blob\.vercel-storage\.com\//.test(src) ? "/api/img?u=" + encodeURIComponent(src) : src;
+  });
+  faceCache.set(src, p);
+  return p;
+}
+function fitPhoto(img) {
+  let tries = 0;
+  const run = () => {
+    const box = img.parentElement;
+    const cw = box ? box.clientWidth : 0, ch = box ? box.clientHeight : 0;
+    if (!cw || !ch || !img.naturalWidth) { if (tries++ < 40) setTimeout(run, 150); return; }
+    const cr = cw / ch, ir = img.naturalWidth / img.naturalHeight;
+    const show = (fit, pos) => { img.style.objectFit = fit; img.style.objectPosition = pos; img.style.background = fit === "contain" ? "#1A1411" : ""; };
+    if (Math.max(cr / ir, ir / cr) > 1.9) return show("contain", "50% 50%");
+    if (Math.abs(cr / ir - 1) < 0.04) return show("cover", "50% 50%");
+    const tall = ir < cr; /* the photo is taller than its card: the crop cuts top and bottom */
+    show("cover", tall ? "50% 12%" : "50% 50%"); /* first guess while faces are found: faces sit high in tall photos */
+    findFaces(img.currentSrc || img.src).then((f) => {
+      if (!f) return;
+      const vis = tall ? ir / cr : cr / ir; /* share of the photo that stays visible along the cut direction */
+      const lo = tall ? f.y0 : f.x0, hi = tall ? f.y1 : f.x1;
+      if (hi - lo > vis * 0.96) return show("contain", "50% 50%");
+      const mid = (lo + hi) / 2;
+      let start = mid - vis * (tall ? 0.42 : 0.5);
+      start = Math.max(0, Math.min(1 - vis, start));
+      const pct = (start / (1 - vis) * 100).toFixed(1) + "%";
+      show("cover", tall ? "50% " + pct : pct + " 50%");
+    });
+  };
+  if (img.complete && img.naturalWidth) setTimeout(run, 0); else img.addEventListener("load", run, { once: true });
+  return img;
 }
 
 /* ---------- Fill the page ---------- */
@@ -727,7 +790,7 @@ var photoSlots = {};
     }
     if (changed) { renderGallery(); show(current); }
     const him = portraitUrl();
-    if (him) document.querySelectorAll(".memory .win.none").forEach((w) => { w.classList.remove("none"); w.appendChild(el("img", { src: him, alt: "", loading: "lazy" })); });
+    if (him) document.querySelectorAll(".memory .win.none").forEach((w) => { w.classList.remove("none"); w.appendChild(fitPhoto(el("img", { src: him, alt: "", loading: "lazy" }))); });
   } catch (e) {}
 })();
 
@@ -887,8 +950,8 @@ function memoryCard(m) {
   const card = el("button", { type: "button", class: "memory", "aria-label": T("Open the memory from") + " " + m.name, style: "--r:" + TILTS[h % TILTS.length] + "deg" });
   const pics = photosOf(m), him = portraitUrl();
   const win = el("div", { class: "win" + (pics[0] || him ? "" : " none") });
-  if (pics[0]) win.appendChild(el("img", { src: pics[0], alt: "", loading: "lazy" }));
-  else if (him) win.appendChild(el("img", { src: him, alt: "", loading: "lazy" }));
+  if (pics[0]) win.appendChild(fitPhoto(el("img", { src: pics[0], alt: "", loading: "lazy" })));
+  else if (him) win.appendChild(fitPhoto(el("img", { src: him, alt: "", loading: "lazy" })));
   card.appendChild(win);
   card.appendChild(el("img", { class: "frame", src: "/polaroid.webp", alt: "" }));
   const words = (m.tr && m.tr.text && m.tr.to === window.LANG) ? m.tr.text : m.message;
@@ -954,11 +1017,11 @@ function openMemory(id, auto) {
   const own = photosOf(m);
   const pool = own.slice(0, 6);
   for (const u of [portraitUrl(), PH(16), PH(3), PH(15), PH(8), PH(2)]) { if (pool.length >= 3) break; if (u && !pool.includes(u)) pool.push(u); }
-  const bgBox = el("div", { class: "mbg", "aria-hidden": "true" }); bgBox.appendChild(el("img", { src: own[0] || PH(7), alt: "" })); v.appendChild(bgBox);
+  const bgBox = el("div", { class: "mbg", "aria-hidden": "true" }); bgBox.appendChild(fitPhoto(el("img", { src: own[0] || PH(7), alt: "" }))); v.appendChild(bgBox);
   const slots = [0, 1, 2];
   const cards = ["mc1", "mc2", "mc3"].map((c, k) => {
     const card = el("div", { class: "mcard " + c });
-    pool.forEach((src, i) => card.appendChild(el("img", { src, alt: own.includes(src) ? (LANG === "es" ? "Foto " : "Photo ") + (own.indexOf(src) + 1) + " " + T("shared by") + " " + m.name : "Iriam", class: i === slots[k] ? "on" : "" })));
+    pool.forEach((src, i) => card.appendChild(fitPhoto(el("img", { src, alt: own.includes(src) ? (LANG === "es" ? "Foto " : "Photo ") + (own.indexOf(src) + 1) + " " + T("shared by") + " " + m.name : "Iriam", class: i === slots[k] ? "on" : "" }))));
     v.appendChild(card); return card;
   });
   v.appendChild(el("p", { class: "script mcap", "aria-hidden": "true" }, "Iriam, " + CONFIG.years.replace(/\s/g, " ")));
