@@ -1,5 +1,6 @@
 import { put, list, del } from '@vercel/blob';
 import { randomUUID, randomBytes, createHash, timingSafeEqual } from 'node:crypto';
+import { facesIn } from './_lib/faces.js';
 
 // Memories are stored in Vercel Blob, one small JSON file each:
 //   memories/<timestamp>-<id>.json   (text + photo links)
@@ -72,7 +73,8 @@ async function translate(text, req) {
 
 function publicView(m) {
   const photos = Array.isArray(m.photos) ? m.photos : (m.photo ? [m.photo] : []);
-  return { id: m.id, name: m.name, relation: m.relation, message: m.message, photos, photo: photos[0] || null, tr: m.tr && m.tr.of === hash(m.message).slice(0, 16) ? { to: m.tr.to, text: m.tr.text } : null, createdAt: m.createdAt, updatedAt: m.updatedAt || m.createdAt };
+  const faces = {}; photos.forEach((u) => { if (m.faces && u in m.faces) faces[u] = m.faces[u]; });
+  return { id: m.id, name: m.name, relation: m.relation, message: m.message, photos, photo: photos[0] || null, faces, tr: m.tr && m.tr.of === hash(m.message).slice(0, 16) ? { to: m.tr.to, text: m.tr.text } : null, createdAt: m.createdAt, updatedAt: m.updatedAt || m.createdAt };
 }
 
 async function readMemory(blob) {
@@ -98,11 +100,26 @@ async function getMemories(req) {
     m.tr = tr;
     await put(blobs[i].pathname, JSON.stringify(m), { access: 'public', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60 }).catch(() => {});
   }));
+  // Photos shared before faces were found at upload get theirs once, a few per request, saved for good.
+  let faceBudget = 6;
+  for (let i = 0; i < items.length && faceBudget > 0; i++) {
+    const m = items[i];
+    if (!m) continue;
+    const photos = Array.isArray(m.photos) ? m.photos : (m.photo ? [m.photo] : []);
+    const missing = photos.filter((u) => !(m.faces && u in m.faces));
+    if (!missing.length) continue;
+    m.faces = { ...(m.faces || {}) };
+    for (const u of missing) {
+      if (faceBudget-- <= 0) break;
+      try { const r = await fetch(u); if (r.ok) m.faces[u] = facesIn(Buffer.from(await r.arrayBuffer())); } catch (e) {}
+    }
+    await put(blobs[i].pathname, JSON.stringify(m), { access: 'public', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60 }).catch(() => {});
+  }
   return items.filter(Boolean).map(publicView);
 }
 
 // New photos arrive as data URLs; photos already saved arrive as their https link.
-async function savePhotos(list, id, keep) {
+async function savePhotos(list, id, keep, faces = {}) {
   const out = [];
   let n = 0;
   for (const p of (Array.isArray(list) ? list : []).slice(0, MAX_PHOTOS)) {
@@ -113,6 +130,7 @@ async function savePhotos(list, id, keep) {
     const bytes = Buffer.from(match[1], 'base64');
     if (bytes.length > MAX_PHOTO_BYTES) throw new Error('too-large');
     const saved = await put(`photos/${id}-${Date.now()}-${n++}.jpg`, bytes, { access: 'public', contentType: 'image/jpeg', addRandomSuffix: true });
+    faces[saved.url] = facesIn(bytes); // found once, when the photo is uploaded
     out.push(saved.url);
   }
   return out;
@@ -142,10 +160,12 @@ export default async function handler(req, res) {
       const name = clean(body.name, 80), relation = clean(body.relation, 80), message = clean(body.message, 2000);
       if (!name || !message) return res.status(400).json({ error: 'Please add your name and your memory.' });
       const oldPhotos = Array.isArray(old.photos) ? old.photos : (old.photo ? [old.photo] : []);
-      const photos = await savePhotos(body.photos, id, oldPhotos);
+      const faces = { ...(old.faces || {}) };
+      const photos = await savePhotos(body.photos, id, oldPhotos, faces);
+      Object.keys(faces).forEach((u) => { if (!photos.includes(u)) delete faces[u]; });
       const removed = oldPhotos.filter((u) => !photos.includes(u));
       const tr = message === old.message && old.tr ? old.tr : await translate(message, req);
-      const memory = { ...old, name, relation, message, photos, photo: photos[0] || null, tr, updatedAt: new Date().toISOString() };
+      const memory = { ...old, name, relation, message, photos, photo: photos[0] || null, faces, tr, updatedAt: new Date().toISOString() };
       await put(blob.pathname, JSON.stringify(memory), { access: 'public', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60 });
       if (removed.length) await del(removed).catch(() => {});
       return res.status(200).json({ memory: publicView(memory) });
@@ -189,11 +209,12 @@ export default async function handler(req, res) {
     if (!name || !message) return res.status(400).json({ error: 'Please add your name and your memory.' });
 
     const id = randomUUID();
-    const photos = await savePhotos(body.photos || (body.photo ? [body.photo] : []), id, []);
+    const faces = {};
+    const photos = await savePhotos(body.photos || (body.photo ? [body.photo] : []), id, [], faces);
     const key = randomBytes(24).toString('base64url');
     const createdAt = new Date(now).toISOString();
     const tr = await translate(message, req);
-    const memory = { id, name, relation, message, photos, photo: photos[0] || null, tr, createdAt, updatedAt: createdAt, keyHash: hash(key) };
+    const memory = { id, name, relation, message, photos, photo: photos[0] || null, faces, tr, createdAt, updatedAt: createdAt, keyHash: hash(key) };
     const stamp = String(now).padStart(15, '0');
     await put(`memories/${stamp}-${id}.json`, JSON.stringify(memory), {
       access: 'public', contentType: 'application/json', addRandomSuffix: false, cacheControlMaxAge: 60,
