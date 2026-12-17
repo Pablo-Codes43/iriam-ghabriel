@@ -1,3 +1,12 @@
 {
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "images": {
+    "sizes": [384, 640, 1080],
+    "formats": ["image/avif", "image/webp"],
+    "minimumCacheTTL": 2678400,
+    "remotePatterns": [
+      { "protocol": "https", "hostname": "cdn.jsdelivr.net", "pathname": "/gh/Pablo-Codes43/**" },
+      { "protocol": "https", "hostname": "albgnhsnykra81d2.public.blob.vercel-storage.com" }
+    ]
+  }
 }
