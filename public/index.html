@@ -169,6 +169,13 @@ input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px soli
 .memory::before{left:-8%;transform:rotate(-38deg)}
 .memory::after{right:-8%;transform:rotate(36deg)}
 .memory:focus-visible{outline:3px solid var(--accent);outline-offset:6px}
+.memory .win.multi{display:grid;gap:3px;background:#EDE6D8}
+.memory .win.multi>div{position:relative;overflow:hidden;min-width:0;min-height:0}
+.memory .win.n2{grid-template-columns:1fr 1fr}
+.memory .win.n3{grid-template-columns:3fr 2fr;grid-template-rows:1fr 1fr}.memory .win.n3>div:first-child{grid-row:span 2}
+.memory .win.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.memory .win.n5{grid-template-columns:repeat(6,1fr);grid-template-rows:1fr 1fr}.memory .win.n5>div{grid-column:span 2}.memory .win.n5>div:nth-child(-n+2){grid-column:span 3}
+.memory .win.n6{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr}
 .memory .win.none{background:radial-gradient(ellipse at 40% 35%,#E9D3B0 0%,#C9A97F 60%,#9E8061 100%)}
 @keyframes pop{from{opacity:0;transform:translateY(24px) rotate(calc(var(--r,0deg) * 3))}to{opacity:1;transform:rotate(var(--r,0deg))}}
 .emptywall{border:1px dashed var(--line);border-radius:22px;padding:64px 32px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -538,18 +545,18 @@ const LAYOUTS = [
   { cam: "", title: "left:42%;top:15%", note: "left:4%;bottom:8%", cards: [
     { s: "left:16%;top:9%;width:60%;height:84%", r: -1.2, sx: "0%", sy: "14%" },
     { s: "left:-2%;top:3%;width:28%;height:42%", r: 2, sx: "-30%", sy: "-20%", round: 1 },
-    { s: "left:62%;top:52%;width:40%;height:50%", r: -2.5, sx: "30%", sy: "25%", round: 1 },
+    { s: "left:58%;top:44%;width:33%;height:34%", r: -2.5, sx: "30%", sy: "25%", round: 1 },
     { s: "left:75%;top:3%;width:28%;height:52%", r: 3, sx: "35%", sy: "-10%" } ] },
   { cam: "b", title: "left:30%;bottom:9%", note: "right:4%;top:8%;text-align:right", cards: [
     { s: "left:-3%;top:14%;width:32%;height:80%", r: 3, sx: "-35%", sy: "0%", round: 1 },
     { s: "left:28%;top:4%;width:38%;height:76%", r: -2, sx: "0%", sy: "-25%" },
     { s: "left:66%;top:4%;width:36%;height:46%", r: 2.5, sx: "30%", sy: "-20%" },
-    { s: "left:64%;top:53%;width:38%;height:48%", r: -3, sx: "30%", sy: "25%", round: 1 } ] },
+    { s: "left:60%;top:46%;width:31%;height:32%", r: -3, sx: "30%", sy: "25%", round: 1 } ] },
   { cam: "", title: "left:28%;bottom:8%", note: "left:30%;top:13%", cards: [
     { s: "left:-2%;top:4%;width:25%;height:44%", r: -2, sx: "-30%", sy: "-20%" },
     { s: "left:74%;top:4%;width:28%;height:48%", r: 2, sx: "30%", sy: "-30%", round: 1 },
-    { s: "left:-2%;top:54%;width:22%;height:48%", r: 2.5, sx: "-35%", sy: "20%" },
-    { s: "left:76%;top:57%;width:26%;height:45%", r: -2, sx: "25%", sy: "30%", round: 1 } ] },
+    { s: "left:9%;top:44%;width:20%;height:34%", r: 2.5, sx: "-35%", sy: "20%" },
+    { s: "left:70%;top:44%;width:21%;height:34%", r: -2, sx: "25%", sy: "30%", round: 1 } ] },
   { cam: "b", title: "left:26%;bottom:9%", note: "right:5%;bottom:10%;text-align:right", cards: [
     { s: "left:-3%;top:16%;width:30%;height:84%", r: -4, sx: "-35%", sy: "10%", round: 1 },
     { s: "left:26%;top:30%;width:40%;height:74%", r: 0.8, sx: "0%", sy: "30%" },
@@ -616,7 +623,8 @@ function fitPhoto(img) {
     if (!cw || !ch || !img.naturalWidth) { if (tries++ < 40) setTimeout(run, 150); return; }
     const cr = cw / ch, ir = img.naturalWidth / img.naturalHeight;
     const show = (fit, pos) => { img.style.objectFit = fit; img.style.objectPosition = pos; img.style.background = fit === "contain" ? "#1A1411" : ""; };
-    if (Math.max(cr / ir, ir / cr) > 1.9) return show("contain", "50% 50%");
+    const fill = img.dataset.fill === "1";
+    if (!fill && Math.max(cr / ir, ir / cr) > 1.9) return show("contain", "50% 50%");
     if (Math.abs(cr / ir - 1) < 0.04) return show("cover", "50% 50%");
     const tall = ir < cr; /* the photo is taller than its card: the crop cuts top and bottom */
     show("cover", tall ? "50% 12%" : "50% 50%"); /* first guess while faces are found: faces sit high in tall photos */
@@ -625,7 +633,7 @@ function fitPhoto(img) {
       if (!f) return;
       const vis = tall ? ir / cr : cr / ir; /* share of the photo that stays visible along the cut direction */
       const lo = tall ? f.y0 : f.x0, hi = tall ? f.y1 : f.x1;
-      if (hi - lo > vis * 0.96) return show("contain", "50% 50%");
+      if (!fill && hi - lo > vis * 0.96) return show("contain", "50% 50%");
       const mid = (lo + hi) / 2;
       let start = mid - vis * (tall ? 0.42 : 0.5);
       start = Math.max(0, Math.min(1 - vis, start));
@@ -958,8 +966,10 @@ function memoryCard(m) {
   const h = hashStr(m.id);
   const card = el("button", { type: "button", class: "memory", "aria-label": T("Open the memory from") + " " + m.name, style: "--r:" + TILTS[h % TILTS.length] + "deg" });
   const pics = photosOf(m), him = portraitUrl();
-  const win = el("div", { class: "win" + (pics[0] || him ? "" : " none") });
-  if (pics[0]) win.appendChild(fitPhoto(el("img", { src: pics[0], alt: "", loading: "lazy" })));
+  const many = pics.slice(0, 6);
+  const win = el("div", { class: "win" + (many.length > 1 ? " multi n" + many.length : "") + (pics[0] || him ? "" : " none") });
+  if (many.length > 1) many.forEach((u) => { const c = el("div"); c.appendChild(fitPhoto(el("img", { src: u, alt: "", loading: "lazy", "data-fill": "1" }))); win.appendChild(c); });
+  else if (pics[0]) win.appendChild(fitPhoto(el("img", { src: pics[0], alt: "", loading: "lazy" })));
   else if (him) win.appendChild(fitPhoto(el("img", { src: him, alt: "", loading: "lazy" })));
   card.appendChild(win);
   card.appendChild(el("img", { class: "frame", src: "/polaroid.webp", alt: "" }));
@@ -1026,11 +1036,11 @@ function openMemory(id, auto) {
   const own = photosOf(m);
   const pool = own.slice(0, 6);
   for (const u of [portraitUrl(), PH(16), PH(3), PH(15), PH(8), PH(2)]) { if (pool.length >= 3) break; if (u && !pool.includes(u)) pool.push(u); }
-  const bgBox = el("div", { class: "mbg", "aria-hidden": "true" }); bgBox.appendChild(fitPhoto(el("img", { src: own[0] || PH(7), alt: "" }))); v.appendChild(bgBox);
+  const bgBox = el("div", { class: "mbg", "aria-hidden": "true" }); bgBox.appendChild(fitPhoto(el("img", { src: own[0] || PH(7), alt: "", "data-fill": "1" }))); v.appendChild(bgBox);
   const slots = [0, 1, 2];
   const cards = ["mc1", "mc2", "mc3"].map((c, k) => {
     const card = el("div", { class: "mcard " + c });
-    pool.forEach((src, i) => card.appendChild(fitPhoto(el("img", { src, alt: own.includes(src) ? (LANG === "es" ? "Foto " : "Photo ") + (own.indexOf(src) + 1) + " " + T("shared by") + " " + m.name : "Iriam", class: i === slots[k] ? "on" : "" }))));
+    pool.forEach((src, i) => card.appendChild(fitPhoto(el("img", { src, alt: own.includes(src) ? (LANG === "es" ? "Foto " : "Photo ") + (own.indexOf(src) + 1) + " " + T("shared by") + " " + m.name : "Iriam", class: i === slots[k] ? "on" : "", "data-fill": "1" }))));
     v.appendChild(card); return card;
   });
   v.appendChild(el("p", { class: "script mcap", "aria-hidden": "true" }, "Iriam, " + CONFIG.years.replace(/\s/g, " ")));
@@ -1045,15 +1055,27 @@ function openMemory(id, auto) {
   t.appendChild(by);
   panel.append(head, t);
   v.appendChild(panel);
-  /* With more than three photos, one card at a time swaps to the next photo */
+  /* Each card gets a photo of its own shape: the widest photo takes the wide card in front,
+     the tallest takes the tall card, so no card shows empty bars beside a photo */
+  const ratio = pool.map(() => 1.33);
+  const fits = (k, i) => (k === 1 ? ratio[i] < 1.05 : ratio[i] >= 1.05);
+  const setSlot = (k, i) => { slots[k] = i; [...cards[k].children].forEach((im, j) => im.classList.toggle("on", j === i)); };
+  Promise.all(pool.map((u, i) => new Promise((ok) => { const im = new Image(); im.onload = () => { ratio[i] = im.naturalWidth / im.naturalHeight; ok(); }; im.onerror = ok; im.src = u; setTimeout(ok, 2500); }))).then(() => {
+    if (!viewer || viewer.el !== v) return;
+    const byWide = pool.map((_, i) => i).sort((a, b) => ratio[b] - ratio[a]);
+    setSlot(2, byWide[0]); setSlot(1, byWide[byWide.length - 1]); setSlot(0, byWide[1]);
+  });
+  /* With more than three photos, one card at a time swaps to a photo that suits its shape */
   clearInterval(photoTimer);
   if (pool.length > 3) {
-    let nextPic = 3, stepN = 0;
+    let stepN = 0, ptr = 0;
     photoTimer = setInterval(() => {
       if (!viewer || viewer.el !== v) return;
-      const k = stepN % 3; slots[k] = nextPic;
-      [...cards[k].children].forEach((im, i) => im.classList.toggle("on", i === nextPic));
-      nextPic = (nextPic + 1) % pool.length; while (slots.includes(nextPic)) nextPic = (nextPic + 1) % pool.length;
+      const k = [2, 0, 1][stepN % 3];
+      const free = pool.map((_, i) => i).filter((i) => !slots.includes(i));
+      const order = free.map((_, j) => free[(ptr + j) % free.length]);
+      const pick = order.find((i) => fits(k, i));
+      if (pick !== undefined) { setSlot(k, pick); ptr++; }
       stepN++;
     }, 2600);
   }
