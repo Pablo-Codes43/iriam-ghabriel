@@ -336,7 +336,7 @@ footer{padding:112px 24px 80px;text-align:center;display:flex;flex-direction:col
   <nav class="topnav" id="topnav" aria-label="Sections">
     <a href="#story">His story</a>
     <a href="#memories" id="navMemories">Memories</a>
-    <a href="#share">Share a memory</a>
+    <a href="/share.html">Share a memory</a>
     <a href="#service">Service</a>
   </nav>
   <div class="langsw" id="langsw" role="group" aria-label="Language"><button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="es" lang="es">ES</button></div>
@@ -369,29 +369,6 @@ footer{padding:112px 24px 80px;text-align:center;display:flex;flex-direction:col
         <p class="script" style="margin:0;font-size:40px;line-height:1.1;color:#fff">Waiting for the first memory</p>
         <p style="margin:0;max-width:420px;color:var(--muted)">New memories show up here the moment they are shared.</p>
         <a class="btn light wide" href="/share.html" style="margin-top:14px">Share a memory</a>
-      </div>
-    </div>
-    <div class="head">
-      <div><h2 class="wide">Share a memory</h2><p class="wide kicker">Scan, write, and it appears here</p></div>
-      <p class="script" style="margin:0;font-size:40px;line-height:1.1;color:#fff">A few words for the family</p>
-    </div>
-    <div class="share">
-      <div class="share-left">
-        <div class="qrcard tilt" id="qrcard">
-          <div class="qr" id="qr" role="img" aria-label="QR code that opens this page's memory form"></div>
-          <p class="wide" style="margin:0;font-size:18px;letter-spacing:.04em;text-align:center">Scan to share a memory</p>
-          <p style="margin:0;font-size:15px;color:#5E5145;word-break:break-all;text-align:center" id="qr-url"></p>
-        </div>
-        <ol class="steps">
-          <li><span class="wide">1</span><span>Point your phone camera at the code.</span></li>
-          <li><span class="wide">2</span><span>Add your name, how you knew him, your memory and photos.</span></li>
-          <li><span class="wide">3</span><span>It appears on the memory wall right away, for everyone to see.</span></li>
-        </ol>
-      </div>
-      <div class="sharecta">
-        <p class="script" style="font-size:44px;line-height:1;color:#fff">On a computer?</p>
-        <p>Write your memory and add as many as six photos. It appears on the memory wall right away, and you can edit it later from the same device.</p>
-        <a class="btn light wide" href="/share.html">Share a memory</a>
       </div>
     </div>
   </div>
@@ -443,7 +420,7 @@ footer{padding:112px 24px 80px;text-align:center;display:flex;flex-direction:col
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
+
 <script src="/vendor/pico.js"></script>
 <script>
 LANG_READY.then(function () {
@@ -636,9 +613,15 @@ function el(tag, attrs, text) {
   if (text != null) n.textContent = text;
   return n;
 }
+/* Smaller, modern-format copies of the photos, made and cached by Vercel's image service */
+const OPT = /\.vercel\.app$/.test(location.hostname);
+const ORIG = (u) => { const m = /[?&]url=([^&]+)/.exec(u || ""); return m && u.indexOf("/_vercel/image") >= 0 ? decodeURIComponent(m[1]) : u; };
+const IMG = (u, w) => (OPT && u && /^https:\/\/(cdn\.jsdelivr\.net|[a-z0-9]+\.public\.blob\.vercel-storage\.com)\//.test(u) ? "/_vercel/image?url=" + encodeURIComponent(u) + "&w=" + w + "&q=75" : u);
+/* If the image service ever fails, fall back to the original photo */
+window.addEventListener("error", (e) => { const t = e.target; if (t && t.tagName === "IMG" && t.src.indexOf("/_vercel/image") >= 0 && !t.dataset.fb) { t.dataset.fb = "1"; t.src = ORIG(t.src); } }, true);
 function picture(src, alt, tone, label) {
   if (!src) { const d = el("div", { class: "empty", "aria-hidden": "true", style: "background:" + tone }, label || ""); return d; }
-  return fitPhoto(el("img", { src, alt: alt || "", loading: "eager" }));
+  return fitPhoto(el("img", { src: IMG(src, 1080), alt: alt || "", loading: "eager", decoding: "async" }));
 }
 /* Keep faces in frame: find the faces in each photo (pico.js face detector) and crop around them.
    A photo whose shape is far from its card, or whose faces would not fit, is shown whole instead of being cut. */
@@ -648,15 +631,22 @@ function loadPico() {
   return picoReady;
 }
 const faceCache = new Map();
+let faceQueue = Promise.resolve();
+const faceStore = (() => { try { return JSON.parse(localStorage.getItem("memorial-faces") || "{}"); } catch (e) { return {}; } })();
+const saveFaces = () => { try { localStorage.setItem("memorial-faces", JSON.stringify(faceStore)); } catch (e) {} };
 function findFaces(src) {
+  src = ORIG(src);
   if (faceCache.has(src)) return faceCache.get(src);
-  const p = new Promise((done) => {
-    if (!window.pico) return done(null);
+  if (src in faceStore) { const r = Promise.resolve(faceStore[src]); faceCache.set(src, r); return r; }
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 60));
+  const p = (faceQueue = faceQueue.then(() => new Promise((ok) => idle(ok, { timeout: 2000 }))).then(() => new Promise((done0) => {
+    const done = (r) => { faceStore[src] = r; saveFaces(); done0(r); };
+    if (!window.pico) return done0(null);
     const probe = new Image(); probe.crossOrigin = "anonymous";
     probe.onload = async () => {
       try {
         const classify = await loadPico();
-        const W = Math.min(480, probe.naturalWidth), H = Math.round(probe.naturalHeight * W / probe.naturalWidth);
+        const W = Math.min(320, probe.naturalWidth), H = Math.round(probe.naturalHeight * W / probe.naturalWidth);
         const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
         const g = cv.getContext("2d", { willReadFrequently: true }); g.drawImage(probe, 0, 0, W, H);
         const rgba = g.getImageData(0, 0, W, H).data, gray = new Uint8Array(W * H);
@@ -669,9 +659,9 @@ function findFaces(src) {
         done({ x0: Math.max(0, x0), y0: Math.max(0, y0), x1: Math.min(1, x1), y1: Math.min(1, y1) });
       } catch (e) { done(null); }
     };
-    probe.onerror = () => done(null);
-    probe.src = /\.public\.blob\.vercel-storage\.com\//.test(src) ? "/api/img?u=" + encodeURIComponent(src) : src;
-  });
+    probe.onerror = () => done0(null);
+    probe.src = OPT ? IMG(src, 384) : /\.public\.blob\.vercel-storage\.com\//.test(src) ? "/api/img?u=" + encodeURIComponent(src) : src;
+  })));
   faceCache.set(src, p);
   return p;
 }
@@ -825,7 +815,13 @@ CONFIG.scenes.forEach((_, k) => {
   b.addEventListener("click", () => show(k));
   dotsBox.appendChild(b);
 });
-CONFIG.scenes.forEach((sc) => [sc.bg, ...sc.photos].forEach((u) => { if (u) new Image().src = u; }));
+(function () {
+  const urls = []; CONFIG.scenes.forEach((sc) => [sc.bg, ...sc.photos].forEach((u) => { if (u) urls.push(IMG(u, 1080)); }));
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300));
+  let i = 5; urls.slice(0, 5).forEach((u) => { new Image().src = u; });
+  const next = () => { if (i >= urls.length) return; const im = new Image(); im.onload = im.onerror = () => idle(next); im.src = urls[i++]; };
+  window.addEventListener("load", () => setTimeout(() => idle(next), 1500), { once: true });
+})();
 show(0);
 
 /* Phone menu: the hamburger opens the sections full screen over the slideshow */
@@ -872,7 +868,7 @@ var photoSlots = {};
     }
     if (changed) { renderGallery(); show(current); }
     const him = portraitUrl();
-    if (him) document.querySelectorAll(".memory .win.none").forEach((w) => { w.classList.remove("none"); w.appendChild(fitPhoto(el("img", { src: him, alt: "", loading: "lazy" }))); });
+    if (him) document.querySelectorAll(".memory .win.none").forEach((w) => { w.classList.remove("none"); w.appendChild(fitPhoto(el("img", { src: IMG(him, 640), alt: "", loading: "lazy", decoding: "async" }))); });
   } catch (e) {}
 })();
 
@@ -978,28 +974,7 @@ var photoSlots = {};
   document.addEventListener("webkitfullscreenchange", sync);
 })();
 
-/* ---------- QR code ---------- */
-(function () {
-  const url = location.origin + "/share.html";
-  document.getElementById("qr-url").textContent = location.host;
-  try {
-    const qr = qrcode(0, "M");
-    qr.addData(url); qr.make();
-    document.getElementById("qr").innerHTML = qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
-    /* Every so often the QR code slides in on its own (useful when the site plays full screen) */
-    const pop = document.getElementById("qrpop");
-    document.getElementById("qrpop-code").innerHTML = qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
-    const share = document.getElementById("share");
-    const showPop = () => {
-      const r = share.getBoundingClientRect();
-      if (r.top < innerHeight && r.bottom > 0) return; /* the big QR is already on screen */
-      pop.classList.add("show");
-      setTimeout(() => pop.classList.remove("show"), 12000);
-    };
-    setTimeout(showPop, 10000);
-    setInterval(showPop, 40000);
-  } catch (e) { document.getElementById("qrcard").hidden = true; }
-})();
+
 
 /* ---------- GoFundMe live counter ---------- */
 (function () {
@@ -1033,9 +1008,9 @@ function memoryCard(m) {
   const pics = photosOf(m), him = portraitUrl();
   const many = pics.slice(0, 6);
   const win = el("div", { class: "win" + (many.length > 1 ? " multi n" + many.length : "") + (pics[0] || him ? "" : " none") });
-  if (many.length > 1) many.forEach((u) => { const c = el("div"); c.appendChild(fitPhoto(el("img", { src: u, alt: "", loading: "lazy", "data-fill": "1" }))); win.appendChild(c); });
-  else if (pics[0]) win.appendChild(fitPhoto(el("img", { src: pics[0], alt: "", loading: "lazy" })));
-  else if (him) win.appendChild(fitPhoto(el("img", { src: him, alt: "", loading: "lazy" })));
+  if (many.length > 1) many.forEach((u) => { const c = el("div"); c.appendChild(fitPhoto(el("img", { src: IMG(u, 384), alt: "", loading: "lazy", decoding: "async", "data-fill": "1" }))); win.appendChild(c); });
+  else if (pics[0]) win.appendChild(fitPhoto(el("img", { src: IMG(pics[0], 640), alt: "", loading: "lazy", decoding: "async" })));
+  else if (him) win.appendChild(fitPhoto(el("img", { src: IMG(him, 640), alt: "", loading: "lazy", decoding: "async" })));
   card.appendChild(win);
   card.appendChild(el("img", { class: "frame", src: "/polaroid.webp", alt: "" }));
   const words = (m.tr && m.tr.text && m.tr.to === window.LANG) ? m.tr.text : m.message;
@@ -1101,11 +1076,11 @@ function openMemory(id, auto) {
   const own = photosOf(m);
   const pool = own.slice(0, 6);
   for (const u of [portraitUrl(), PH(16), PH(3), PH(15), PH(8), PH(2)]) { if (pool.length >= 3) break; if (u && !pool.includes(u)) pool.push(u); }
-  const bgBox = el("div", { class: "mbg", "aria-hidden": "true" }); bgBox.appendChild(fitPhoto(el("img", { src: own[0] || PH(7), alt: "", "data-fill": "1" }))); v.appendChild(bgBox);
+  const bgBox = el("div", { class: "mbg", "aria-hidden": "true" }); bgBox.appendChild(fitPhoto(el("img", { src: IMG(own[0] || PH(7), 1080), alt: "", decoding: "async", "data-fill": "1" }))); v.appendChild(bgBox);
   const slots = [0, 1, 2];
   const cards = ["mc1", "mc2", "mc3"].map((c, k) => {
     const card = el("div", { class: "mcard " + c });
-    pool.forEach((src, i) => card.appendChild(fitPhoto(el("img", { src, alt: own.includes(src) ? (LANG === "es" ? "Foto " : "Photo ") + (own.indexOf(src) + 1) + " " + T("shared by") + " " + m.name : "Iriam", class: i === slots[k] ? "on" : "", "data-fill": "1" }))));
+    pool.forEach((src, i) => card.appendChild(fitPhoto(el("img", { src: IMG(src, 1080), decoding: "async", alt: own.includes(src) ? (LANG === "es" ? "Foto " : "Photo ") + (own.indexOf(src) + 1) + " " + T("shared by") + " " + m.name : "Iriam", class: i === slots[k] ? "on" : "", "data-fill": "1" }))));
     v.appendChild(card); return card;
   });
   v.appendChild(el("p", { class: "script mcap", "aria-hidden": "true" }, "Iriam, " + CONFIG.years.replace(/\s/g, " ")));
@@ -1125,7 +1100,7 @@ function openMemory(id, auto) {
   const ratio = pool.map(() => 1.33);
   const fits = (k, i) => (k === 1 ? ratio[i] < 1.05 : ratio[i] >= 1.05);
   const setSlot = (k, i) => { slots[k] = i; [...cards[k].children].forEach((im, j) => im.classList.toggle("on", j === i)); };
-  Promise.all(pool.map((u, i) => new Promise((ok) => { const im = new Image(); im.onload = () => { ratio[i] = im.naturalWidth / im.naturalHeight; ok(); }; im.onerror = ok; im.src = u; setTimeout(ok, 2500); }))).then(() => {
+  Promise.all(pool.map((u, i) => new Promise((ok) => { const im = new Image(); im.onload = () => { ratio[i] = im.naturalWidth / im.naturalHeight; ok(); }; im.onerror = ok; im.src = IMG(u, 1080); setTimeout(ok, 2500); }))).then(() => {
     if (!viewer || viewer.el !== v) return;
     const byWide = pool.map((_, i) => i).sort((a, b) => ratio[b] - ratio[a]);
     setSlot(2, byWide[0]); setSlot(1, byWide[byWide.length - 1]); setSlot(0, byWide[1]);
