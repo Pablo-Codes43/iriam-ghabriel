@@ -601,7 +601,7 @@ function findFaces(src) {
   return p;
 }
 /* Hand-picked focus points (share of width, height) for photos where Iriam is not the main face. */
-const FOCUS = { "iriam-12.jpg": [0.70, 0.45], "iriam-13.jpg": [0.905, 0.26] };
+const FOCUS = { "iriam-12.jpg": [0.70, 0.45], "iriam-13.jpg": [0.905, 0.26], "d7b7785f-ba94-45ae-926e-c3584704730c-1797453078417-1-": [0.905, 0.26] };
 function fitPhoto(img) {
   let tries = 0;
   const run = () => {
@@ -614,7 +614,7 @@ function fitPhoto(img) {
     if (Math.abs(cr / ir - 1) < 0.04) return show("cover", "50% 50%");
     const tall = ir < cr; /* the photo is taller than its card: the crop cuts top and bottom */
     show("cover", tall ? "50% 12%" : "50% 50%"); /* first guess while faces are found: faces sit high in tall photos */
-    const src = img.currentSrc || img.src, key = (src.match(/iriam-\d+\.jpg/) || [])[0], fp = key && FOCUS[key];
+    const src = img.currentSrc || img.src, key = Object.keys(FOCUS).find((k) => src.includes(k)), fp = key && FOCUS[key];
     (fp ? Promise.resolve({ x0: fp[0] - 0.06, x1: fp[0] + 0.06, y0: fp[1] - 0.08, y1: fp[1] + 0.08 }) : findFaces(src)).then((f) => {
       if (!f) return;
       const vis = tall ? ir / cr : cr / ir; /* share of the photo that stays visible along the cut direction */
