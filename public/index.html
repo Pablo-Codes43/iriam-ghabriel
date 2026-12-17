@@ -489,7 +489,10 @@ const CONFIG = {
     { title: "Iriam Ghabriel", sub: "In loving memory · May 2, 2003 — December 5, 2026", note: "May 2, 2003\nDecember 5, 2026", bg: PH(12), photos: [PH(16), PH(3), PH(4), PH(5)] },
     { title: "Forever", sub: "In our hearts", note: "Those we love\nnever truly leave us", bg: PH(21), photos: [PH(15), PH(8), PH(10), PH(13)] },
     { title: "Beloved", sub: "And deeply missed", note: "Every moment with you\nwas a gift", bg: PH(7), photos: [PH(2), PH(17), PH(6), PH(22)] },
-    { title: "Always", sub: "Remembered", note: "Until we\nmeet again", bg: PH(23), photos: [PH(19), PH(14), PH(20), PH(24)] }
+    { title: "Always", sub: "Remembered", note: "Until we\nmeet again", bg: PH(23), photos: [PH(19), PH(14), PH(20), PH(24)] },
+    { title: "Cherished", sub: "From the very beginning", note: "Our little boy\nfrom day one", bg: PH(25), photos: [PH(26), PH(29), PH(30), PH(31)] },
+    { title: "Loved", sub: "By family and friends", note: "Your smile\nlit up every room", bg: PH(32), photos: [PH(33), PH(27), PH(28), PH(34)] },
+    { title: "Iriam", sub: "Forever free", note: "Ride on,\nwe love you", bg: PH(35), photos: [PH(18), PH(1), PH(9), PH(11)] }
   ],
   gallery: ["", "", "", "", "", ""],
   services: [
@@ -521,7 +524,10 @@ if (LANG === "es") {
     { sub: "En memoria · 2 de mayo de 2003 — 5 de diciembre de 2026", note: "2 de mayo de 2003\n5 de diciembre de 2026" },
     { title: "Por siempre", sub: "En nuestros corazones", note: "Quienes amamos\nnunca se van del todo" },
     { title: "Amado", sub: "Y profundamente extrañado", note: "Cada momento contigo\nfue un regalo" },
-    { title: "Siempre", sub: "Recordado", note: "Hasta que\nnos volvamos a ver" }
+    { title: "Siempre", sub: "Recordado", note: "Hasta que\nnos volvamos a ver" },
+    { title: "Querido", sub: "Desde el principio", note: "Nuestro niño\ndesde el primer día" },
+    { title: "Adorado", sub: "Por su familia y amigos", note: "Tu sonrisa\niluminaba todo" },
+    { title: "Iriam", sub: "Libre por siempre", note: "Buen viaje,\nte amamos" }
   ];
   CONFIG.scenes.forEach((sc, i) => Object.assign(sc, esScenes[i]));
 }
@@ -693,7 +699,7 @@ function shuffledOrder(n, seed) {
   return a;
 }
 function buildScene(i) {
-  const sc = CONFIG.scenes[i], lay = LAYOUTS[i];
+  const sc = CONFIG.scenes[i], lay = LAYOUTS[i % LAYOUTS.length];
   const dur = CONFIG.secondsPerScene;
   const root = el("div", { class: "scene", "aria-roledescription": "slide", "aria-label": (i + 1) + " " + T("of") + " " + CONFIG.scenes.length });
   const exitwrap = el("div", { class: "exitwrap" });
