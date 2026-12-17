@@ -421,7 +421,7 @@ footer{padding:112px 24px 80px;text-align:center;display:flex;flex-direction:col
 </div>
 
 
-<script src="/vendor/pico.js"></script>
+
 <script>
 LANG_READY.then(function () {
 /* =====================================================================
@@ -623,48 +623,11 @@ function picture(src, alt, tone, label) {
   if (!src) { const d = el("div", { class: "empty", "aria-hidden": "true", style: "background:" + tone }, label || ""); return d; }
   return fitPhoto(el("img", { src: IMG(src, 1080), alt: alt || "", loading: "eager", decoding: "async" }));
 }
-/* Keep faces in frame: find the faces in each photo (pico.js face detector) and crop around them.
-   A photo whose shape is far from its card, or whose faces would not fit, is shown whole instead of being cut. */
-let picoReady = null;
-function loadPico() {
-  if (!picoReady) picoReady = fetch("/vendor/facefinder").then((r) => r.arrayBuffer()).then((b) => window.pico.unpack_cascade(new Int8Array(b)));
-  return picoReady;
-}
-const faceCache = new Map();
-let faceQueue = Promise.resolve();
-const faceStore = (() => { try { return JSON.parse(localStorage.getItem("memorial-faces") || "{}"); } catch (e) { return {}; } })();
-const saveFaces = () => { try { localStorage.setItem("memorial-faces", JSON.stringify(faceStore)); } catch (e) {} };
-function findFaces(src) {
-  src = ORIG(src);
-  if (faceCache.has(src)) return faceCache.get(src);
-  if (src in faceStore) { const r = Promise.resolve(faceStore[src]); faceCache.set(src, r); return r; }
-  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 60));
-  const p = (faceQueue = faceQueue.then(() => new Promise((ok) => idle(ok, { timeout: 2000 }))).then(() => new Promise((done0) => {
-    const done = (r) => { faceStore[src] = r; saveFaces(); done0(r); };
-    if (!window.pico) return done0(null);
-    const probe = new Image(); probe.crossOrigin = "anonymous";
-    probe.onload = async () => {
-      try {
-        const classify = await loadPico();
-        const W = Math.min(320, probe.naturalWidth), H = Math.round(probe.naturalHeight * W / probe.naturalWidth);
-        const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-        const g = cv.getContext("2d", { willReadFrequently: true }); g.drawImage(probe, 0, 0, W, H);
-        const rgba = g.getImageData(0, 0, W, H).data, gray = new Uint8Array(W * H);
-        for (let i = 0; i < W * H; i++) gray[i] = (2 * rgba[i * 4] + 7 * rgba[i * 4 + 1] + rgba[i * 4 + 2]) / 10;
-        let dets = window.pico.run_cascade({ pixels: gray, nrows: H, ncols: W, ldim: W }, classify, { shiftfactor: 0.1, minsize: Math.max(20, Math.round(Math.min(W, H) * 0.07)), maxsize: 1000, scalefactor: 1.1 });
-        dets = window.pico.cluster_detections(dets, 0.2).filter((d) => d[3] > 20);
-        if (!dets.length) return done(null);
-        let x0 = 1, y0 = 1, x1 = 0, y1 = 0;
-        dets.forEach(([r, c, s]) => { x0 = Math.min(x0, (c - s / 2) / W); x1 = Math.max(x1, (c + s / 2) / W); y0 = Math.min(y0, (r - s / 2) / H); y1 = Math.max(y1, (r + s / 2) / H); });
-        done({ x0: Math.max(0, x0), y0: Math.max(0, y0), x1: Math.min(1, x1), y1: Math.min(1, y1) });
-      } catch (e) { done(null); }
-    };
-    probe.onerror = () => done0(null);
-    probe.src = OPT ? IMG(src, 384) : /\.public\.blob\.vercel-storage\.com\//.test(src) ? "/api/img?u=" + encodeURIComponent(src) : src;
-  })));
-  faceCache.set(src, p);
-  return p;
-}
+/* Keep faces in frame. Faces are found once: for the site's own photos they are listed below,
+   and for shared photos the server finds them when a photo is uploaded and sends them with the memory. */
+const SITE_FACES = {"iriam-01.jpg":[0.153,0.447,0.907,0.761],"iriam-02.jpg":[0.387,0.069,0.543,0.186],"iriam-03.jpg":[0.38,0.238,0.622,0.419],"iriam-04.jpg":[0.619,0.32,0.791,0.449],"iriam-05.jpg":[0.47,0.305,0.549,0.411],"iriam-06.jpg":[0.538,0.227,0.624,0.342],"iriam-07.jpg":[0.256,0.41,0.31,0.482],"iriam-08.jpg":[0.251,0.043,0.598,0.389],"iriam-09.jpg":[0.246,0.307,0.488,0.389],"iriam-10.jpg":[0.66,0.267,0.795,0.448],"iriam-11.jpg":[0.33,0.1,0.52,0.3],"iriam-12.jpg":[0.445,0.397,0.742,0.54],"iriam-13.jpg":[0.075,0.17,0.979,0.492],"iriam-14.jpg":[0.74,0.28,0.82,0.42],"iriam-15.jpg":[0.32,0.3,0.52,0.5],"iriam-16.jpg":[0.223,0.189,0.502,0.398],"iriam-17.jpg":[0.231,0.311,0.43,0.46],"iriam-18.jpg":[0.25,0.12,0.6,0.45],"iriam-19.jpg":[0.325,0.114,0.799,0.373],"iriam-20.jpg":[0.259,0.23,0.694,0.49],"iriam-21.jpg":[0.41,0.408,0.465,0.491],"iriam-22.jpg":[0.457,0.427,0.66,0.631],"iriam-23.jpg":[0.182,0.17,0.791,0.354],"iriam-24.jpg":[0.272,0.323,0.352,0.443],"iriam-25.jpg":[0.153,0.059,0.873,0.642],"iriam-26.jpg":[0.313,0.159,0.708,0.455],"iriam-27.jpg":[0.373,0.102,0.602,0.509],"iriam-28.jpg":[0.391,0.487,0.557,0.709],"iriam-29.jpg":[0.416,0.332,0.518,0.408],"iriam-30.jpg":[0.62,0.38,0.86,0.58],"iriam-31.jpg":[0.121,0.153,0.377,0.346],"iriam-32.jpg":[0.401,0.062,0.72,0.538],"iriam-33.jpg":[0.25,0.15,0.65,0.48],"iriam-34.jpg":[0.02,0.18,0.45,0.6],"iriam-35.jpg":[0.52,0.17,0.65,0.3]};
+const FACES = {}; /* photo link -> [x0, y0, x1, y1] as shares of its width and height, or null */
+const faceFor = (src) => { const u = ORIG(src); if (u in FACES) return FACES[u]; const k = (/iriam-\d+\.jpg/.exec(u) || [])[0]; return k && SITE_FACES[k] ? SITE_FACES[k] : null; };
 /* Hand-picked focus points (share of width, height) for photos where Iriam is not the main face. */
 const FOCUS = { "iriam-12.jpg": [0.70, 0.45], "iriam-13.jpg": [0.905, 0.26], "d7b7785f-ba94-45ae-926e-c3584704730c-1797453078417-1-": [0.905, 0.26] };
 function fitPhoto(img) {
@@ -681,7 +644,8 @@ function fitPhoto(img) {
     const tall = ir < cr; /* the photo is taller than its card: the crop cuts top and bottom */
     show("cover", tall ? "50% 12%" : "50% 50%"); /* first guess while faces are found: faces sit high in tall photos */
     const src = img.currentSrc || img.src, key = Object.keys(FOCUS).find((k) => src.includes(k)), fp = key && FOCUS[key];
-    (fp ? Promise.resolve({ x0: fp[0] - 0.06, x1: fp[0] + 0.06, y0: fp[1] - 0.08, y1: fp[1] + 0.08 }) : findFaces(src)).then((f) => {
+    const fb = fp ? null : faceFor(src);
+    Promise.resolve(fp ? { x0: fp[0] - 0.06, x1: fp[0] + 0.06, y0: fp[1] - 0.08, y1: fp[1] + 0.08 } : fb && { x0: fb[0], y0: fb[1], x1: fb[2], y1: fb[3] }).then((f) => {
       if (!f) return;
       const vis = tall ? ir / cr : cr / ir; /* share of the photo that stays visible along the cut direction */
       const lo = tall ? f.y0 : f.x0, hi = tall ? f.y1 : f.x1;
@@ -1239,6 +1203,7 @@ async function refresh() {
     if (!r.ok) return;
     const data = await r.json();
     const list = data.memories || [];
+    list.forEach((m) => { if (m.faces) Object.assign(FACES, m.faces); });
     if (!first) { const ids = new Set(list.map((m) => m.id)); [...byId.keys()].forEach((id) => { if (!ids.has(id)) removeMemory(id); }); }
     addMemories(list, !first);
     first = false;
