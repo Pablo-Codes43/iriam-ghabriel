@@ -258,6 +258,12 @@ body.locked{overflow:hidden}
 @keyframes mvpush{from{transform:scale(1.06)}to{transform:scale(1)}}
 
 /* ---------- Toolbar: music + full screen (bottom right) ---------- */
+.addfab{position:fixed;left:50%;bottom:28px;z-index:95;display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 28px 0 22px;border-radius:999px;background:var(--ink);color:var(--ground);font:700 15px/1 Inter,sans-serif;letter-spacing:.04em;text-decoration:none;white-space:nowrap;box-shadow:0 14px 40px rgba(0,0,0,.45);opacity:0;transform:translate(-50%,24px);pointer-events:none;transition:opacity .35s ease,transform .35s ease}
+.addfab.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.addfab:hover{background:#fff}
+.addfab:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+body.locked .addfab{display:none}
+@media (max-width:640px){.addfab{bottom:84px;min-height:52px;padding:0 24px 0 18px}}
 .mdock{position:fixed;right:20px;bottom:20px;z-index:120;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
 .tbar{display:flex;align-items:center;gap:4px;padding:5px;border-radius:999px;background:rgba(18,14,11,.55);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:.6;transition:opacity .35s,background .35s}
 .mdock:hover .tbar,.mdock:focus-within .tbar,.mdock.open .tbar{opacity:1;background:rgba(18,14,11,.88)}
@@ -410,6 +416,7 @@ footer{padding:112px 24px 80px;text-align:center;display:flex;flex-direction:col
   <div id="services"></div>
   <p style="margin:0;max-width:680px;color:var(--muted)" data-fill="serviceNote"></p>
 </section>
+<a class="addfab" id="addfab" href="/share.html" aria-label="Add a memory" tabindex="-1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add a memory</span></a>
 </main>
 
 <footer>
@@ -445,7 +452,7 @@ LANG_READY.then(function () {
    ===================================================================== */
 const ES = {
   "In Loving Memory of Iriam Ghabriel Arenas": "En memoria de Iriam Ghabriel Arenas",
-  "His story": "Su historia", "Photos": "Fotos", "Service": "Servicio", "Memories": "Recuerdos", "Share a memory": "Comparte un recuerdo",
+  "His story": "Su historia", "Photos": "Fotos", "Service": "Servicio", "Memories": "Recuerdos", "Share a memory": "Comparte un recuerdo", "Add a memory": "Agrega un recuerdo",
   "Beautiful": "Hermosos", "And happy moments": "Y felices momentos", "Moments we hold close": "Momentos que guardamos",
   "Join us in remembering him": "Acompáñanos a recordarlo",
   "Scan, write, and it appears here": "Escanea, escribe y aparece aquí", "A few words for the family": "Unas palabras para la familia",
@@ -500,6 +507,10 @@ document.title = T("In Loving Memory of Iriam Ghabriel Arenas");
     btn.setAttribute("aria-label", btn.dataset.l === "es" ? "Ver en español" : "View in English");
     btn.addEventListener("click", () => { if (on) return; try { localStorage.setItem("memorial-lang", btn.dataset.l); } catch (e) {} location.reload(); });
   });
+  const fab = document.getElementById("addfab"), wallEl = document.getElementById("wall");
+  if (fab && wallEl && "IntersectionObserver" in window) {
+    new IntersectionObserver((es) => es.forEach((e) => { fab.classList.toggle("show", e.isIntersecting); fab.tabIndex = e.isIntersecting ? 0 : -1; }), { rootMargin: "-20% 0px -20% 0px" }).observe(wallEl);
+  }
   const bar = document.getElementById("navbar");
   const onScroll = () => bar.classList.toggle("solid", window.scrollY > 40 || document.getElementById("topnav").classList.contains("open"));
   window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
