@@ -54,6 +54,17 @@ h2.wide{margin:0;font-size:clamp(40px,6vw,76px);line-height:.95}
 .title p{margin:6px 0 0 3px;font:500 clamp(11px,1.15vw,18px)/1.2 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;animation:rise .7s ease-out 1.9s both}
 .ltr{display:inline-block;animation:flick .5s steps(1,end) both}
 .word{display:inline-block;white-space:nowrap}
+.navbar{position:fixed;top:0;left:0;right:0;z-index:90;display:flex;align-items:center;justify-content:center;min-height:64px;padding:0 24px;transition:background .35s,box-shadow .35s,-webkit-backdrop-filter .35s,backdrop-filter .35s}
+.navbar.solid{background:rgba(18,14,11,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 1px 0 rgba(255,255,255,.07),0 10px 30px rgba(0,0,0,.25)}
+.navbar .topnav{position:static;padding:0}
+.navbar.solid .topnav a{text-shadow:none}
+.langsw{position:absolute;right:24px;top:50%;transform:translateY(-50%);display:flex;padding:3px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(15,12,10,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.langsw button{font:700 12px/1 Inter,sans-serif;letter-spacing:.08em;color:#fff;background:none;border:0;padding:9px 13px;border-radius:999px;cursor:pointer}
+.langsw button[aria-pressed="true"]{background:#F2C9A4;color:#18130F;cursor:default}
+.langsw button:focus-visible{outline:2px solid #F2C9A4;outline-offset:2px}
+html{scroll-padding-top:72px}
+body:not(.locked) .tb.langbtn{display:none}
+body.locked .navbar{visibility:hidden}
 .burger{display:none;position:absolute;top:12px;right:12px;z-index:32;width:48px;height:48px;border:0;border-radius:50%;background:rgba(15,12,10,.45);color:#fff;cursor:pointer;align-items:center;justify-content:center;padding:0;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .burger .x{display:none}
 .burger[aria-expanded="true"] .x{display:block}
@@ -289,7 +300,10 @@ footer{padding:112px 24px 80px;text-align:center;display:flex;flex-direction:col
   .note{display:none}
 }
 @media (max-width:640px){
-  .burger{display:flex}
+  .burger{display:flex;position:absolute;top:8px;right:12px}
+  .navbar{justify-content:flex-start;min-height:64px}
+  .langsw{right:auto;left:12px}
+  .navbar .topnav{position:fixed}
   .topnav{display:none;inset:0;z-index:31;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:center;gap:6px;padding:0;background:rgba(15,12,10,.94);font-family:Archivo,Inter,sans-serif;font-weight:900;font-stretch:125%;font-variation-settings:"wdth" 125;font-size:24px;line-height:1.2;letter-spacing:.02em}
   .topnav.open{display:flex}
   .topnav a{padding:12px 16px;text-shadow:none}
@@ -312,13 +326,16 @@ footer{padding:112px 24px 80px;text-align:center;display:flex;flex-direction:col
   <svg class="grain" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><filter id="grainf"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#grainf)"/></svg>
   <svg class="dust" aria-hidden="true" viewBox="0 0 1600 900" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><g fill="#fff" opacity=".7"><circle cx="210" cy="140" r="1.6"/><circle cx="1180" cy="620" r="1.2"/><circle cx="760" cy="300" r="2"/><circle cx="1420" cy="210" r="1.4"/><circle cx="420" cy="760" r="1.1"/></g><path d="M980 80 C984 220 978 360 986 470" stroke="#fff" stroke-opacity=".25" stroke-width="1" fill="none"/></svg>
   <div class="vignette" aria-hidden="true"></div>
+  <div class="navbar" id="navbar">
   <nav class="topnav" id="topnav" aria-label="Sections">
     <a href="#story">His story</a>
     <a href="#memories" id="navMemories">Memories</a>
     <a href="#share">Share a memory</a>
     <a href="#service">Service</a>
   </nav>
+  <div class="langsw" id="langsw" role="group" aria-label="Language"><button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="es" lang="es">ES</button></div>
   <button type="button" class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="topnav"><svg class="bars" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
   <div class="dots" id="dots"></div>
 </header>
 
@@ -474,6 +491,18 @@ document.title = T("In Loving Memory of Iriam Ghabriel Arenas");
   b.title = LANG === "es" ? "English" : "Español";
   b.setAttribute("aria-label", LANG === "es" ? "View in English" : "Ver en español");
   b.addEventListener("click", () => { try { localStorage.setItem("memorial-lang", LANG === "es" ? "en" : "es"); } catch (e) {} location.reload(); });
+})();
+(function () {
+  const sw = document.getElementById("langsw");
+  sw.querySelectorAll("button").forEach((btn) => {
+    const on = btn.dataset.l === LANG;
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.setAttribute("aria-label", btn.dataset.l === "es" ? "Ver en español" : "View in English");
+    btn.addEventListener("click", () => { if (on) return; try { localStorage.setItem("memorial-lang", btn.dataset.l); } catch (e) {} location.reload(); });
+  });
+  const bar = document.getElementById("navbar");
+  const onScroll = () => bar.classList.toggle("solid", window.scrollY > 40 || document.getElementById("topnav").classList.contains("open"));
+  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
 })();
 document.documentElement.classList.remove("i18n-wait");
 
