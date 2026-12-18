@@ -36,6 +36,9 @@ body{background:var(--ground);color:var(--ink);font:17px/1.6 Inter,system-ui,san
 .hero .s{margin:0;font-size:34px;line-height:.9;color:var(--accent)}
 .hero h1{margin:0;font:900 30px/1 Archivo,sans-serif;text-transform:uppercase;letter-spacing:-.01em}
 main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:20px 24px 40px;display:flex;flex-direction:column;gap:24px}
+.intro{display:flex;flex-direction:column;gap:6px;padding:18px 20px;border-radius:16px;background:var(--ground2);border:1px solid var(--line)}
+.intro p{margin:0;color:var(--soft);font-size:16px;line-height:1.55}
+.intro p:first-child{color:var(--ink);font-size:17px}
 .progress{display:flex;gap:6px}
 .progress i{flex:1;height:4px;border-radius:2px;background:#3A3029;transition:background .3s}
 .progress i.on{background:var(--accent)}
@@ -90,6 +93,10 @@ footer a{color:var(--accent)}
 </div>
 
 <main>
+  <div class="intro" id="intro">
+    <p>Share a favorite memory of Iriam, a story that still makes you smile, a photo of the two of you, or simply a good wish for him and his family.</p>
+    <p>Everything you share appears on the memory wall and in the slideshow at his service. A few words are enough.</p>
+  </div>
   <div class="progress" id="progress" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
   <form id="form" novalidate>
@@ -156,6 +163,8 @@ footer a{color:var(--accent)}
 <script>
 LANG_READY.then(function () {
 const ES = {
+  "Share a favorite memory of Iriam, a story that still makes you smile, a photo of the two of you, or simply a good wish for him and his family.": "Comparte un recuerdo favorito de Iriam, una historia que todavía te hace sonreír, una foto de ustedes dos, o simplemente un buen deseo para él y su familia.",
+  "Everything you share appears on the memory wall and in the slideshow at his service. A few words are enough.": "Todo lo que compartas aparecerá en el muro de recuerdos y en la presentación durante su servicio. Unas pocas palabras son suficientes.",
   "Share a memory of Iriam Ghabriel Arenas": "Comparte un recuerdo de Iriam Ghabriel Arenas",
   "In loving memory of": "En memoria de", "Step 1 of 4": "Paso 1 de 4", "Step 2 of 4": "Paso 2 de 4", "Step 3 of 4": "Paso 3 de 4", "Step 4 of 4": "Paso 4 de 4",
   "What's your name?": "¿Cómo te llamas?", "Next": "Siguiente", "Back": "Atrás",
@@ -211,6 +220,7 @@ function saveMine(id, key) { try { const m = mine(); m[id] = key; localStorage.s
 function go(i) {
   step = i;
   steps.forEach((s, k) => { s.hidden = k !== i; });
+  const intro = document.getElementById("intro"); if (intro) intro.hidden = i !== 0;
   bars.forEach((b, k) => b.classList.toggle("on", k <= i));
   const f = steps[i].querySelector("input[type=text],textarea");
   if (f) setTimeout(() => f.focus({ preventScroll: true }), 50);
@@ -264,7 +274,7 @@ renderThumbs();
 
 /* ---------- Send ---------- */
 function showDone(m, edited) {
-  $("form").hidden = true; $("progress").hidden = true;
+  $("form").hidden = true; $("progress").hidden = true; $("intro").hidden = true;
   $("done").hidden = false;
   $("doneTitle").textContent = edited ? T("Saved") : T("Thank you");
   $("doneHead").textContent = edited ? T("Your memory is updated") : T("Your memory is live");
@@ -313,7 +323,7 @@ fetch("/api/photos", { cache: "no-store" }).then((r) => r.json()).then((d) => {
   const id = new URLSearchParams(location.search).get("edit");
   if (!id) { go(0); return; }
   const key = mine()[id];
-  if (!key) { $("form").hidden = true; $("progress").hidden = true; $("denied").hidden = false; return; }
+  if (!key) { $("form").hidden = true; $("progress").hidden = true; $("intro").hidden = true; $("denied").hidden = false; return; }
   try {
     const d = await (await fetch("/api/memories", { cache: "no-store" })).json();
     const m = (d.memories || []).find((x) => x.id === id);
