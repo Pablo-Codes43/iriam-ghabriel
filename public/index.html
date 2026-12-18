@@ -849,7 +849,7 @@ var photoSlots = {};
     pill.setAttribute("aria-label", playing ? T("Pause music") : T("Play music"));
     pill.title = playing ? T("Pause") : T("Play music");
     icon.firstElementChild.setAttribute("d", playing ? PAUSE : PLAY);
-    countEl.textContent = "Instrumental · " + (idx + 1) + " " + T("of") + " " + tracks.length;
+    countEl.textContent = (idx + 1) + " " + T("of") + " " + tracks.length;
   }
   function loadApi() {
     if (window.YT && window.YT.Player) return Promise.resolve();
@@ -912,7 +912,7 @@ var photoSlots = {};
   document.getElementById("mrestore").addEventListener("click", () => { dock.classList.remove("min"); document.getElementById("mmin").focus(); });
   fetch("/api/music", { cache: "no-store" }).then((r) => r.ok ? r.json() : { tracks: [] }).catch(() => ({ tracks: [] })).then((d) => {
     tracks = (d.tracks || []).filter((t) => /^[A-Za-z0-9_-]{11}$/.test(t));
-    if (!tracks.length) tracks = ["fxdJInWWGtU"]; /* default song chosen by the family */
+    ["fxdJInWWGtU", "Q8I8aL7uAqA"].forEach((t) => { if (!tracks.includes(t)) tracks.push(t); }); /* songs chosen by the family, always in the list */
     if (tracks.length) { pill.hidden = false; setUI(); start(); }
   }).catch(() => {});
 
