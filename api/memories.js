@@ -47,12 +47,30 @@ let translateDownUntil = 0; // after a failure, wait before trying to backfill a
 async function translate(text, req) {
   const token = process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN || String((req && req.headers['x-vercel-oidc-token']) || '');
   if (!token || !text) { lastTranslateError = token ? '' : 'no credential'; return null; }
+  // The team's AI Gateway may be on the free tier, which refuses some models: try each in turn and keep the first that answers.
+  const order = workingModel ? [workingModel, ...MODELS.filter((m) => m !== workingModel)] : MODELS;
+  const errs = [];
+  for (const model of order) {
+    const out = await translateWith(model, token, text);
+    if (out && out.tr) { workingModel = model; lastTranslateError = ''; return out.tr; }
+    errs.push(model + ': ' + (out && out.err || 'no answer'));
+    if (out && out.stop) break;
+  }
+  lastTranslateError = errs.join(' | ').slice(0, 600);
+  translateDownUntil = Date.now() + 2 * 60 * 1000;
+  return null;
+}
+
+const MODELS = ['google/gemini-2.5-flash-lite', 'google/gemini-2.5-flash', 'deepseek/deepseek-v4-flash', 'alibaba/qwen3.5-flash', 'anthropic/claude-haiku-5.5'];
+let workingModel = '';
+
+async function translateWith(model, token, text) {
   try {
     const r = await fetch('https://ai-gateway.vercel.sh/v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
       body: JSON.stringify({
-        model: 'anthropic/claude-haiku-5.5',
+        model,
         max_tokens: 1500,
         temperature: 0.2,
         messages: [
@@ -61,14 +79,13 @@ async function translate(text, req) {
         ],
       }),
     });
-    if (!r.ok) { lastTranslateError = 'gateway ' + r.status + ' ' + (await r.text().catch(() => '')).slice(0, 300); translateDownUntil = Date.now() + 2 * 60 * 1000; return null; }
+    if (!r.ok) return { err: r.status + ' ' + (await r.text().catch(() => '')).slice(0, 90), stop: r.status === 401 };
     const d = await r.json();
     const raw = String(d.choices?.[0]?.message?.content || '').replace(/^```(?:json)?\s*|\s*```$/g, '');
     const j = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
-    if (!j.text || (j.to !== 'en' && j.to !== 'es')) return null;
-    lastTranslateError = '';
-    return { from: String(j.from || ''), to: j.to, text: clean(j.text, 3000), of: hash(text).slice(0, 16) };
-  } catch (e) { lastTranslateError = String(e && e.message || e).slice(0, 120); return null; }
+    if (!j.text || (j.to !== 'en' && j.to !== 'es')) return { err: 'bad reply' };
+    return { tr: { from: String(j.from || ''), to: j.to, text: clean(j.text, 3000), of: hash(text).slice(0, 16) } };
+  } catch (e) { return { err: String(e && e.message || e).slice(0, 90) }; }
 }
 
 function publicView(m) {
@@ -103,7 +120,7 @@ async function getMemories(req) {
   const blobs = found.slice(0, MAX_MEMORIES);
   const items = await Promise.all(blobs.map(readMemory));
   // Older memories without a translation get one now (a few per request), saved for next time.
-  let budget = Date.now() < translateDownUntil ? 0 : 4;
+  let budget = Date.now() < translateDownUntil ? 0 : 6;
   await Promise.all(items.map(async (m, i) => {
     if (!m || (m.tr && m.tr.of === hash(m.message).slice(0, 16)) || budget <= 0) return;
     budget--;
