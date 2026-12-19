@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Programa del servicio de Iriam</title>
+<meta name="claude:search" content="Programa minuto a minuto de una celebración de vida, de 4 a 8 de la tarde. Cada momento tiene su hora, qué pasa y quién lo dirige, con una casilla para marcarlo como hecho, y la página resalta el momento en curso el día del servicio. Abajo hay instrucciones para preparar la computadora y la pantalla. Arriba, un reloj fijo muestra la hora del Pacífico, la actividad en curso y cuánto falta para la siguiente. Parece una hoja de orden del día o un run of show en tonos oscuros y cálidos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,700;125,800&family=Inter:wght@400;500;600&family=Allura&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F4EBDD,#18130F);--panel:light-dark(#EBDFCD,#211A15);--ink:light-dark(#18130F,#F4EBDD);--soft:light-dark(#5E5145,#C9BBA8);--line:light-dark(#D9CBB6,#3A2F27);--acc:light-dark(#A4572B,#F2C9A4);--now:light-dark(#18130F,#F4EBDD);--now-ink:light-dark(#F4EBDD,#18130F)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Archivo,Inter,sans-serif;font-stretch:125%;font-weight:800;line-height:1.05;margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+button{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#18130F;color:#F4EBDD;padding:48px 0 40px}
+header .script{font-family:Allura,cursive;font-size:clamp(30px,5vw,42px);color:#F2C9A4;margin:0 0 6px}
+header h1{font-size:clamp(32px,6vw,52px)}
+header .facts{display:flex;flex-wrap:wrap;gap:8px 28px;margin:22px 0 0;color:#D6C9B7;font-size:16px}
+header .facts b{color:#F4EBDD;font-weight:600}
+.status{margin-top:26px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.status .pill{background:#F4EBDD;color:#18130F;border-radius:999px;padding:10px 18px;font-weight:600}
+.status .bar{flex:1 1 220px;height:8px;border-radius:99px;background:#3A2F27;overflow:hidden}
+.status .bar i{display:block;height:100%;width:0;background:#F2C9A4;transition:width .4s}
+.status small{color:#C9BBA8;font-size:14px}
+.status .pill{display:none}
+</style>
+<header>
+  <div class="wrap">
+    <p class="script">Adiós con Dios</p>
+    <h1>Celebración de vida: Iriam Ghabriel Arenas</h1>
+    <p class="facts">
+      <span><b>Sábado 19 de diciembre de 2026</b> · 2:30–8:00 PM, hora del Pacífico</span>
+      <span>California Mortuary, 9830 Lakewood Blvd, Downey, CA 90240</span>
+      <span>Oficiante: <b>Pablo, en vivo por Zoom</b></span>
+    </p>
+    <div class="status">
+      <span class="pill" id="nowPill">Programa del servicio</span>
+      <div class="bar" aria-hidden="true"><i id="doneBar"></i></div>
+      <small id="doneTxt"></small>
+    </div>
+  </div>
+</header>
+
+<style>
+.clock{position:sticky;top:0;z-index:20;background:#F2C9A4;color:#18130F;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.clock .wrap{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.clock .t{font-family:Archivo,Inter,sans-serif;font-stretch:125%;font-weight:800;font-size:clamp(26px,7vw,34px);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock .t small{font-family:Inter,sans-serif;font-stretch:100%;font-weight:600;font-size:12px;letter-spacing:.02em;margin-left:6px;opacity:.75}
+.clock .info{flex:1 1 220px;display:flex;flex-direction:column;line-height:1.3}
+.clock .info b{font-size:16px}
+.clock .info span{font-size:14px;opacity:.8}
+.clock .pb{flex-basis:100%;height:5px;border-radius:9px;background:rgba(24,19,15,.18);overflow:hidden}
+.clock .pb i{display:block;height:100%;width:0;background:#18130F;transition:width .5s}
+</style>
+<div class="clock" role="status" aria-live="polite">
+  <div class="wrap">
+    <div class="t" id="clk">--:--<small>hora del Pacífico</small></div>
+    <div class="info"><b id="clkNow">Cargando…</b><span id="clkNext"></span></div>
+    <div class="pb" aria-hidden="true"><i id="clkBar"></i></div>
+  </div>
+</div>
+
+<style>
+.prog{padding:36px 0 12px}
+.prog h2{font-size:clamp(24px,3.4vw,32px);margin-bottom:18px}
+.legend{color:var(--soft);font-size:14px;margin:-8px 0 18px}
+ol.steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.step{display:grid;grid-template-columns:110px minmax(0,1fr) 52px;gap:4px 18px;align-items:start;padding:16px 12px;border-bottom:1px solid var(--line);border-radius:14px;transition:background .25s}
+.step time{font-family:Archivo,Inter,sans-serif;font-stretch:125%;font-weight:700;font-size:17px;line-height:1.3;color:var(--acc)}
+.step .what{font-size:17px;font-weight:500}
+.step .who{color:var(--soft);font-size:15px;margin-top:2px}
+.step .zoom{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;border:1px solid var(--acc);color:var(--acc);font-size:12px;font-weight:600;vertical-align:2px}
+.step .chk{justify-self:end;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.step .chk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.step .chk svg{width:22px;height:22px;opacity:0}
+.step.done .chk{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.step.done .chk svg{opacity:1}
+.step.done .what,.step.done time{opacity:.55}
+.step.done .what{text-decoration:line-through;text-decoration-thickness:1px}
+.step.now{background:var(--now);color:var(--now-ink);border-color:transparent;scroll-margin-top:110px}
+.step .left{display:none;font-size:13px;font-weight:600;margin-top:6px}
+.step.now .left{display:block}
+.step.now time{color:var(--now-ink)}
+.step.now .who{color:var(--now-ink);opacity:.8}
+.step.now .chk{border-color:var(--now-ink);color:var(--now-ink)}
+.step.now .zoom{border-color:var(--now-ink);color:var(--now-ink)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
+.tools button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.tools button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(max-width:600px){header{padding:28px 0 26px}header .facts{flex-direction:column;gap:4px;font-size:15px;margin-top:14px}.status{margin-top:16px}.prog{padding:24px 0 8px}.wrap{padding:0 16px}.step .what{font-size:16px}.step .who{font-size:14px}.tools button{flex:1 1 100%}.step{grid-template-columns:minmax(0,1fr) 48px;padding:14px 10px}.step time{grid-column:1}.step .body{grid-column:1}.step .chk{grid-column:2;grid-row:1/span 2;align-self:center}}
+</style>
+<section class="prog">
+  <div class="wrap">
+    <h2>Itinerario</h2>
+    <p class="legend">El día del servicio se resalta el momento en curso. Las casillas se guardan solo en este navegador.</p>
+    <ol class="steps" id="steps"></ol>
+    <div class="tools">
+      <button type="button" id="copyBtn">Copiar el programa como texto</button>
+      <button type="button" id="clearBtn">Desmarcar todo</button>
+    </div>
+  </div>
+</section>
+
+<style>
+.notes{background:var(--panel);margin-top:36px;padding:40px 0 56px}
+.notes h2{font-size:clamp(24px,3.4vw,32px);margin-bottom:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:18px 18px 20px}
+.card h3{margin:0 0 6px;font-size:17px;color:var(--acc)}
+.card p{margin:0;color:var(--soft);font-size:15px}
+footer{padding:28px 0 40px;color:var(--soft);font-size:14px;text-align:center}
+</style>
+<section class="notes">
+  <div class="wrap">
+    <h2>Instrucciones para Susy</h2>
+    <div class="cards" id="cards"></div>
+  </div>
+</section>
+<footer>Con amor, la familia Arenas</footer>
+
+<script>
+{
+const STEPS = [
+  ["14:30", "2:30–3:00 PM", "Preparación de la computadora con Zoom y el navegador", "Diego + Susana · Salón principal"],
+  ["15:00", "3:00–3:30 PM", "Su hermana con Iriam a solas", "Susy + Rosy la acompañan y le dan espacio · Cuarto privado (por confirmar)"],
+  ["15:30", "3:30–3:45 PM", "Espacio para que Ian y los demás vean a Iriam", "Cuarto privado (por confirmar)"],
+  ["15:45", "3:45–4:00 PM", "Orar juntos como familia", "Pablo + Rosy · Cuarto privado (por confirmar)"],
+  ["16:00", "4:00–5:00 PM", "Bienvenida y saludos", "Salón principal"],
+  ["17:00", "5:00–6:00 PM", "Mensaje de Pablo", "Pablo (Zoom) · Salón principal"],
+  ["18:00", "6:00–7:00 PM", "Micrófono abierto para la familia y amigos", "Salón principal"],
+  ["19:00", "7:00–8:00 PM", "Antonio cierra tocando el piano", "Antonio · Salón principal"]
+];
+const NOTES = [
+  ["Susy: 1. Pantalla", "Conectar la computadora a la pantalla."],
+  ["Susy: 2. Audio", "En Zoom, cambiar la salida de audio a las bocinas del salón."],
+  ["Susy: 3. Internet", "Conectarse al internet del lugar."],
+  ["Susy: 4. Dos pantallas", "Tener dos pantallas independientes: una para el escritorio y otra extendida, para mostrar otra ventana en la pantalla."]
+];
+const KEY = "programa-iriam-hecho-v3";
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let done = [];
+try { done = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { done = []; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} };
+
+const tick = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const stepsEl = document.getElementById("steps");
+stepsEl.innerHTML = STEPS.map(([, t, what, who], i) => {
+  const z = /Zoom/.test(who) ? '<span class="zoom">Zoom</span>' : "";
+  return `<li class="step" id="s${i}"><time>${esc(t)}</time><div class="body"><div class="what">${esc(what)}</div>${who ? `<div class="who">${esc(who)}${z}</div>` : ""}</div><button type="button" class="chk" data-i="${i}" aria-pressed="false" aria-label="Marcar como hecho: ${esc(what)}">${tick}</button></li>`;
+}).join("");
+document.getElementById("cards").innerHTML = NOTES.map(([h, p]) => `<div class="card"><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join("");
+
+const paint = () => {
+  STEPS.forEach((_, i) => {
+    const on = done.includes(i), li = document.getElementById("s" + i);
+    li.classList.toggle("done", on);
+    li.querySelector(".chk").setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const n = done.length;
+  document.getElementById("doneBar").style.width = (n / STEPS.length * 100) + "%";
+  document.getElementById("doneTxt").textContent = n ? `${n} de ${STEPS.length} momentos hechos` : `${STEPS.length} momentos`;
+};
+stepsEl.addEventListener("click", (e) => {
+  const b = e.target.closest(".chk"); if (!b) return;
+  const i = +b.dataset.i;
+  done = done.includes(i) ? done.filter((x) => x !== i) : [...done, i];
+  save(); paint();
+});
+document.getElementById("clearBtn").addEventListener("click", () => { done = []; save(); paint(); });
+
+/* Pacific time, worked out from the viewer's clock, so the current moment shows wherever they are */
+const pacific = () => {
+  const p = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
+  const g = (t) => p.find((x) => x.type === t).value;
+  return { day: `${g("year")}-${g("month")}-${g("day")}`, min: (+g("hour") % 24) * 60 + +g("minute") };
+};
+const mins = (hm) => { const [h, m] = hm.split(":").map(Number); return h * 60 + m; };
+const markNow = () => {
+  const { day, min } = pacific(), pill = document.getElementById("nowPill");
+  document.querySelectorAll(".step.now").forEach((x) => x.classList.remove("now"));
+  if (day !== "2026-12-19") {
+    pill.textContent = day < "2026-12-19" ? "Sábado 19 de diciembre · 2:30 PM hora del Pacífico" : "Gracias por acompañarnos";
+    return;
+  }
+  let cur = -1;
+  STEPS.forEach(([hm], i) => { if (min >= mins(hm)) cur = i; });
+  if (cur < 0) { pill.textContent = `Hoy · empieza a las 2:30 PM hora del Pacífico`; return; }
+  if (min > mins("20:00")) { pill.textContent = "El servicio ha terminado · gracias"; return; }
+  document.getElementById("s" + cur).classList.add("now");
+  pill.textContent = `Ahora: ${STEPS[cur][2].split(":")[0]}`;
+};
+const fmt12 = (m) => { const h = Math.floor(m / 60) % 24, mm = String(m % 60).padStart(2, "0"); return ((h + 11) % 12 + 1) + ":" + mm + (h < 12 ? " AM" : " PM"); };
+const ends = STEPS.map(([hm, label], i) => { const r = /–(\d+):(\d+)/.exec(label); if (r) { let h = +r[1]; if (h < 12) h += 12; return h * 60 + +r[2]; } return i + 1 < STEPS.length ? mins(STEPS[i + 1][0]) : mins(hm) + 30; });
+let scrolledTo = -1;
+const dur = (m) => { m = Math.max(0, Math.round(m)); const h = Math.floor(m / 60), r = m % 60; return h ? h + (h === 1 ? " hora" : " horas") + (r ? " " + r + " min" : "") : r + " min"; };
+const tickClock = () => {
+  const now = new Date();
+  const t = new Intl.DateTimeFormat("es-MX", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit", hour12: true }).format(now).replace(/\s?a\.?\s?m\.?/i, " AM").replace(/\s?p\.?\s?m\.?/i, " PM");
+  document.getElementById("clk").firstChild.nodeValue = t;
+  const { day, min } = pacific();
+  const nowEl = document.getElementById("clkNow"), nextEl = document.getElementById("clkNext"), bar = document.getElementById("clkBar");
+  document.querySelectorAll(".step .left").forEach((x) => x.remove());
+  if (day !== "2026-12-19") { nowEl.textContent = day < "2026-12-19" ? "El servicio es el sábado 19 de diciembre" : "Gracias por acompañarnos"; nextEl.textContent = ""; bar.style.width = "0"; return; }
+  const first = mins(STEPS[0][0]), last = ends[ends.length - 1];
+  bar.style.width = Math.max(0, Math.min(100, (min - first) / (last - first) * 100)) + "%";
+  if (min < first) { nowEl.textContent = "Faltan " + dur(first - min) + " para empezar"; nextEl.textContent = "Primero: " + STEPS[0][2] + " · " + fmt12(first); return; }
+  if (min >= last) { nowEl.textContent = "El servicio ha terminado"; nextEl.textContent = "Gracias por acompañarnos"; return; }
+  let cur = 0; STEPS.forEach(([hm], i) => { if (min >= mins(hm)) cur = i; });
+  const left = Math.max(0, ends[cur] - min);
+  nowEl.textContent = "Ahora: " + STEPS[cur][2];
+  const nx = STEPS[cur + 1];
+  nextEl.textContent = nx ? "Sigue en " + dur(mins(nx[0]) - min) + ": " + nx[2] : "Termina a las " + fmt12(last) + " · faltan " + dur(left);
+  const li = document.getElementById("s" + cur);
+  if (li) { const d = document.createElement("div"); d.className = "left"; d.textContent = "En curso · quedan " + dur(left); li.querySelector(".body").appendChild(d);
+    if (scrolledTo !== cur) { scrolledTo = cur; if (scrollY < 40) li.scrollIntoView({ block: "center", behavior: "smooth" }); } }
+};
+markNow(); tickClock();
+setInterval(() => { markNow(); tickClock(); }, 15000);
+
+document.getElementById("copyBtn").addEventListener("click", async (e) => {
+  const text = ["Celebración de vida: Iriam Ghabriel Arenas", "Sábado 19 de diciembre de 2026 · 2:30–8:00 PM (hora del Pacífico)", "California Mortuary, 9830 Lakewood Blvd, Downey, CA 90240", "Oficiante: Pablo, en vivo por Zoom", "",
+    ...STEPS.map(([, t, w, who]) => `${t} — ${w}${who ? " (" + who + ")" : ""}`), "", "Instrucciones para Susy", ...NOTES.map(([h, p]) => `${h}: ${p}`)].join("\n");
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText(text); b.textContent = "Copiado"; } catch (err) { b.textContent = "No se pudo copiar"; }
+  setTimeout(() => { b.textContent = "Copiar el programa como texto"; }, 2000);
+});
+
+addEventListener("claude:export", (e) => e.detail.setRows("#steps", STEPS.map(([, t, w, who], i) => ({ Hora: t, "Qué pasa": w, Quién: who, Hecho: done.includes(i) ? "Sí" : "No" }))));
+paint();
+}
+</script>
+</body>
+</html>
