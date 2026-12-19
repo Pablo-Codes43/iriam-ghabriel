@@ -80,6 +80,10 @@ body.locked .navbar{visibility:hidden}
 .vignette{position:absolute;inset:0;pointer-events:none;z-index:6;box-shadow:inset 0 0 160px rgba(0,0,0,.45)}
 .topnav{position:absolute;top:0;left:0;right:0;z-index:30;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 28px;padding:18px 24px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
 .topnav a{color:#fff;text-decoration:none;padding:12px 4px;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.topnav a.live{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.topnav a.live::before{content:"";width:9px;height:9px;border-radius:50%;background:#E5483B;box-shadow:0 0 0 0 rgba(229,72,59,.6);animation:livedot 1.6s ease-out infinite}
+@keyframes livedot{to{box-shadow:0 0 0 10px rgba(229,72,59,0)}}
+@media (prefers-reduced-motion: reduce){.topnav a.live::before{animation:none}}
 .dots{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);z-index:30;display:flex}
 .dot{width:44px;height:44px;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .dot span{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.5);transition:all .3s}
@@ -370,6 +374,7 @@ footer{padding:112px 24px 80px;text-align:center;display:flex;flex-direction:col
     <a href="#memories" id="navMemories">Memories</a>
     <a href="/share.html">Share a memory</a>
     <a href="#service">Service</a>
+    <a href="/zoom" class="live" target="_blank" rel="noopener">Watch live</a>
   </nav>
   <div class="langsw" id="langsw" role="group" aria-label="Language"><button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="es" lang="es">ES</button></div>
   <button type="button" class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="topnav"><svg class="bars" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -465,7 +470,7 @@ const ES = {
   "Only the family can delete memories. Enter the family key.": "Solo la familia puede borrar recuerdos. Escribe la clave de la familia.",
   "Family key": "Clave de la familia", "Wrong family key": "Clave incorrecta", "Cancel": "Cancelar",
   "In Loving Memory of Iriam Ghabriel Arenas": "En memoria de Iriam Ghabriel Arenas",
-  "His story": "Su historia", "Photos": "Fotos", "Service": "Servicio", "Memories": "Recuerdos", "Share a memory": "Comparte un recuerdo", "Add a memory": "Agrega un recuerdo",
+  "His story": "Su historia", "Photos": "Fotos", "Service": "Servicio", "Watch live": "Ver en vivo", "Memories": "Recuerdos", "Share a memory": "Comparte un recuerdo", "Add a memory": "Agrega un recuerdo",
   "Beautiful": "Hermosos", "And happy moments": "Y felices momentos", "Moments we hold close": "Momentos que guardamos",
   "Join us in remembering him": "Acompáñanos a recordarlo",
   "Scan, write, and it appears here": "Escanea, escribe y aparece aquí", "A few words for the family": "Unas palabras para la familia",
