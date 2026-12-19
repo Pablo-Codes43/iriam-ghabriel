@@ -91,6 +91,7 @@ body.locked .navbar{visibility:hidden}
 @keyframes exitout{to{transform:translateX(-22%) rotate(-7deg) scale(1.18);filter:blur(8px) brightness(1.3)}}
 @keyframes flash{0%,20%{opacity:1}100%{opacity:0}}
 @keyframes flick{0%{opacity:0}30%{opacity:1}45%{opacity:.15}60%{opacity:1}75%{opacity:.4}100%{opacity:1}}
+@keyframes panelin{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes fadein{from{opacity:0}to{opacity:.85}}
 @keyframes grain{0%{transform:translate(0,0)}33%{transform:translate(-3%,2%)}66%{transform:translate(2%,-3%)}100%{transform:translate(0,0)}}
@@ -210,21 +211,21 @@ input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px soli
 .mview .mc3{left:7%;top:46%;width:32%;aspect-ratio:16/10;--r:1.5deg;--dx:0px;--dy:70px;animation-delay:.45s}
 .mview .mcap{position:absolute;left:4%;bottom:5%;z-index:5;margin:0;font-size:44px;line-height:1;color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.6)}
 .mview .mvig{position:absolute;inset:0;z-index:3;box-shadow:inset 0 0 180px rgba(0,0,0,.55);pointer-events:none}
-.mview .mpanel{position:absolute;right:3vw;top:72px;bottom:72px;width:min(880px,55vw);z-index:6;box-sizing:border-box;background:rgba(18,14,11,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:28px;box-shadow:0 30px 70px rgba(0,0,0,.5);display:flex;flex-direction:column;overflow:hidden;animation:rise .8s ease-out .2s both}
+.mview .mpanel{position:absolute;right:3vw;top:72px;bottom:72px;width:min(880px,55vw);z-index:6;box-sizing:border-box;background:rgba(18,14,11,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:28px;box-shadow:0 30px 70px rgba(0,0,0,.5);display:flex;flex-direction:column;overflow:hidden;animation:panelin 1.1s cubic-bezier(.2,.7,.2,1) 1.9s both}
 .mview .mhead{flex:none;padding:34px 52px 18px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid #3A3029}
-.mview .mk{margin:0;font-size:14px;font-weight:700;letter-spacing:.16em;color:var(--accent)}
+.mview .mk{margin:0;font-size:clamp(14px,1.05vw,22px);font-weight:700;letter-spacing:.16em;color:var(--accent)}
 .mview .mname{margin:0;font-size:clamp(26px,2.3vw,40px);line-height:.95;color:#fff}
-.mview .md{margin:0;font-size:12px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:#CFC3B2}
+.mview .md{margin:0;font-size:clamp(12px,.8vw,16px);font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:#CFC3B2}
 .mview .mtext{flex:1;min-height:0;overflow-y:auto;padding:26px 52px 44px;display:flex;flex-direction:column;gap:20px;scrollbar-width:none;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 20px,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(180deg,transparent 0,#000 20px,#000 calc(100% - 32px),transparent)}
 .mview .mtext::-webkit-scrollbar{display:none}
-.mview .mm{margin:0;font-size:clamp(19px,1.6vw,32px);line-height:1.55;color:#F4EBDD;white-space:pre-wrap}
+.mview .mm{margin:0;font-size:clamp(20px,1.9vw,38px);line-height:1.4;color:#F4EBDD;white-space:pre-wrap}
 .mview .mcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px}
 .mview .mcol.tr{padding-left:36px;border-left:1px solid #3A3029}
-.mview .mlab{display:block;margin-bottom:10px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
-.mview .mcols .mtr{margin:0;padding:0;border:0;font-style:normal;font-size:clamp(19px,1.6vw,32px);line-height:1.55;color:#CFC3B2;white-space:pre-wrap}
+.mview .mlab{display:block;margin-bottom:10px;font-size:clamp(12px,.75vw,15px);font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.mview .mcols .mtr{margin:0;padding:0;border:0;font-style:normal;font-size:clamp(20px,1.9vw,38px);line-height:1.4;color:#D6C9B7;white-space:pre-wrap}
 .mview .mby{display:flex;flex-direction:column;gap:2px;padding-top:12px;border-top:1px solid #3A3029}
-.mview .mby .script{margin:12px 0 0;font-size:48px;line-height:1;color:#fff}
-.mview .mby .rel{margin:0;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#BFB2A0}
+.mview .mby .script{margin:12px 0 0;font-size:clamp(40px,3vw,64px);line-height:1;color:#fff}
+.mview .mby .rel{margin:0;font-size:clamp(13px,.9vw,18px);letter-spacing:.12em;text-transform:uppercase;color:#BFB2A0}
 .mview .mcount{align-self:center;margin:0 6px 0 0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.75)}
 @keyframes mdrift{from{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(calc(var(--r) * 2.2)) scale(1.1)}12%{opacity:1}to{opacity:1;transform:translate(0,0) rotate(var(--r)) scale(1)}}
 @keyframes mvzoom{from{transform:scale(1.15)}to{transform:scale(1.02)}}
@@ -1093,7 +1094,10 @@ function openMemory(id, auto) {
   v.appendChild(el("div", { class: "mvig", "aria-hidden": "true" }));
   const panel = el("div", { class: "mpanel" });
   const head = el("div", { class: "mhead" });
-  head.append(el("p", { class: "wide mk" }, T("With love, for")), el("h2", { class: "wide mname" }, CONFIG.shortName), el("p", { class: "md" }, CONFIG.dates));
+  /* The greeting and dates follow the language the memory was written in */
+  const ol = m.tr && m.tr.to ? (m.tr.to === "en" ? "es" : "en") : LANG;
+  head.append(el("p", { class: "wide mk", lang: ol }, ol === "es" ? "Con mucho cariño, para" : "With love, for"), el("h2", { class: "wide mname" }, CONFIG.shortName),
+    el("p", { class: "md", lang: ol }, ol === "es" ? "2 de mayo de 2003 — 5 de diciembre de 2026" : "May 2, 2003 — December 5, 2026"));
   const t = el("div", { class: "mtext" });
   t.appendChild(el("p", { class: "mm" }, m.message));
   if (m.tr && m.tr.text) {
