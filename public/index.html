@@ -478,7 +478,7 @@ document.title = T("In Loving Memory of Iriam Ghabriel Arenas");
   b.textContent = LANG === "es" ? "EN" : "ES";
   b.title = LANG === "es" ? "English" : "Español";
   b.setAttribute("aria-label", LANG === "es" ? "View in English" : "Ver en español");
-  b.addEventListener("click", () => { try { localStorage.setItem("memorial-lang", LANG === "es" ? "en" : "es"); } catch (e) {} location.reload(); });
+  b.addEventListener("click", () => { try { localStorage.setItem("memorial-lang", LANG === "es" ? "en" : "es"); } catch (e) {} window.__saveMusic && window.__saveMusic(); location.reload(); });
 })();
 (function () {
   const sw = document.getElementById("langsw");
@@ -486,7 +486,7 @@ document.title = T("In Loving Memory of Iriam Ghabriel Arenas");
     const on = btn.dataset.l === LANG;
     btn.setAttribute("aria-pressed", on ? "true" : "false");
     btn.setAttribute("aria-label", btn.dataset.l === "es" ? "Ver en español" : "View in English");
-    btn.addEventListener("click", () => { if (on) return; try { localStorage.setItem("memorial-lang", btn.dataset.l); } catch (e) {} location.reload(); });
+    btn.addEventListener("click", () => { if (on) return; try { localStorage.setItem("memorial-lang", btn.dataset.l); } catch (e) {} window.__saveMusic && window.__saveMusic(); location.reload(); });
   });
   const fab = document.getElementById("addfab"), wallEl = document.getElementById("wall");
   if (fab && wallEl && "IntersectionObserver" in window) {
@@ -849,7 +849,11 @@ var photoSlots = {};
   const titleEl = document.getElementById("mtitle"), countEl = document.getElementById("mcount");
   const PLAY = "M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z";
   const PAUSE = "M6 5h4v14H6zM14 5h4v14h-4z";
-  let tracks = [], idx = 0, player = null, playing = false, apiLoading = null;
+  let tracks = [], idx = 0, player = null, playing = false, apiLoading = null, startAt = 0;
+  /* Switching language reloads the page: remember the song and the second it was at, and carry on from there */
+  window.__saveMusic = () => {
+    try { sessionStorage.setItem("memorial-music", JSON.stringify({ id: tracks[idx], t: player && player.getCurrentTime ? player.getCurrentTime() : 0, playing, at: Date.now() })); } catch (e) {}
+  };
   function setUI() {
     pill.setAttribute("aria-label", playing ? T("Pause music") : T("Play music"));
     pill.title = playing ? T("Pause") : T("Play music");
@@ -876,7 +880,7 @@ var photoSlots = {};
     if (!player) {
       player = new YT.Player("ytplayer", {
         host: "https://www.youtube-nocookie.com", videoId: tracks[idx],
-        playerVars: { playsinline: 1, rel: 0, modestbranding: 1, autoplay: 1, controls: 0 },
+        playerVars: { playsinline: 1, rel: 0, modestbranding: 1, autoplay: 1, controls: 0, start: Math.floor(startAt) },
         events: {
           onReady: (e) => {
             e.target.playVideo();
@@ -918,6 +922,12 @@ var photoSlots = {};
   fetch("/api/music", { cache: "no-store" }).then((r) => r.ok ? r.json() : { tracks: [] }).catch(() => ({ tracks: [] })).then((d) => {
     tracks = (d.tracks || []).filter((t) => /^[A-Za-z0-9_-]{11}$/.test(t));
     ["fxdJInWWGtU", "Q8I8aL7uAqA"].forEach((t) => { if (!tracks.includes(t)) tracks.push(t); }); /* songs chosen by the family, always in the list */
+    let resume = null;
+    try { resume = JSON.parse(sessionStorage.getItem("memorial-music") || "null"); sessionStorage.removeItem("memorial-music"); } catch (e) {}
+    if (resume && Date.now() - resume.at < 120000 && tracks.includes(resume.id)) {
+      idx = tracks.indexOf(resume.id); startAt = (resume.t || 0) + (resume.playing ? (Date.now() - resume.at) / 1000 : 0);
+      if (!resume.playing) { pill.hidden = false; setUI(); return; } /* it was paused: stay paused */
+    }
     if (tracks.length) { pill.hidden = false; setUI(); start(); }
   }).catch(() => {});
 
