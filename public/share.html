@@ -163,6 +163,8 @@ footer a{color:var(--accent)}
 <script>
 LANG_READY.then(function () {
 const ES = {
+  "Checking that your memory was saved…": "Revisando que tu recuerdo se haya guardado…",
+  "The connection dropped before your memory was sent. Please check your internet and tap Share memory again.": "Se perdió la conexión antes de enviar tu recuerdo. Revisa tu internet y toca Compartir recuerdo otra vez.",
   "Share a favorite memory of Iriam, a story that still makes you smile, a photo of the two of you, or simply a good wish for him and his family.": "Comparte un recuerdo favorito de Iriam, una historia que todavía te hace sonreír, una foto de ustedes dos, o simplemente un buen deseo para él y su familia.",
   "Everything you share appears on the memory wall and in the slideshow at his service. A few words are enough.": "Todo lo que compartas aparecerá en el muro de recuerdos y en la presentación durante su servicio. Unas pocas palabras son suficientes.",
   "Share a memory of Iriam Ghabriel Arenas": "Comparte un recuerdo de Iriam Ghabriel Arenas",
@@ -308,7 +310,25 @@ $("form").addEventListener("submit", async (e) => {
     if (!d.memory) throw new Error(T("Something went wrong. Please try again."));
     if (d.key) saveMine(d.memory.id, d.key);
     showDone(d.memory, !!editing);
-  } catch (e2) { $("status").textContent = e2.message; }
+  } catch (e2) {
+    /* The connection can drop after the server has already saved the memory (weak Wi-Fi, a phone switching networks).
+       Before showing an error, look for it, so nobody shares the same memory twice. */
+    if (!editing && e2 instanceof TypeError) {
+      $("status").textContent = T("Checking that your memory was saved…");
+      const norm = (x) => String(x || "").trim().replace(/\s+/g, " ");
+      for (let i = 0; i < 4; i++) {
+        await new Promise((r) => setTimeout(r, 1500 + i * 1000));
+        try {
+          const list = (await (await fetch("/api/memories?fresh=" + Date.now(), { cache: "no-store" })).json()).memories || [];
+          const m = list.find((x) => norm(x.name) === norm(name) && norm(x.message) === norm(message) && Date.now() - Date.parse(x.createdAt || 0) < 15 * 60 * 1000);
+          if (m) { $("status").textContent = ""; showDone(m, false); return; }
+        } catch (e3) {}
+      }
+      $("status").textContent = T("The connection dropped before your memory was sent. Please check your internet and tap Share memory again.");
+    } else {
+      $("status").textContent = e2 instanceof TypeError ? T("The connection dropped before your memory was sent. Please check your internet and tap Share memory again.") : e2.message;
+    }
+  }
   finally { sending = false; $("submit").disabled = false; }
 });
 
