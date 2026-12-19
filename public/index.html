@@ -223,7 +223,8 @@ input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px soli
 .mview .mcol.tr{padding-left:36px;border-left:1px solid #3A3029}
 .mview .mlab{display:block;margin-bottom:10px;font-size:clamp(12px,.75vw,15px);font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
 .mview .mcols .mtr{margin:0;padding:0;border:0;font-style:normal;font-size:clamp(20px,1.9vw,38px);line-height:1.4;color:#D6C9B7;white-space:pre-wrap}
-.mview .mby{display:flex;flex-direction:column;gap:2px;padding-top:12px;border-top:1px solid #3A3029}
+.mview .mby{display:flex;flex-direction:column;gap:2px;padding-top:6px}
+.mview .mby .script{margin-top:4px!important}
 .mview .mby .script{margin:12px 0 0;font-size:clamp(40px,3vw,64px);line-height:1;color:#fff}
 .mview .mby .rel{margin:0;font-size:clamp(13px,.9vw,18px);letter-spacing:.12em;text-transform:uppercase;color:#BFB2A0}
 .mview .mcount{align-self:center;margin:0 6px 0 0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.75)}
@@ -949,7 +950,9 @@ var photoSlots = {};
   document.getElementById("mrestore").addEventListener("click", () => { dock.classList.remove("min"); document.getElementById("mmin").focus(); });
   fetch("/api/music", { cache: "no-store" }).then((r) => r.ok ? r.json() : { tracks: [] }).catch(() => ({ tracks: [] })).then((d) => {
     tracks = (d.tracks || []).filter((t) => /^[A-Za-z0-9_-]{11}$/.test(t));
-    ["fxdJInWWGtU", "Q8I8aL7uAqA"].forEach((t) => { if (!tracks.includes(t)) tracks.push(t); }); /* songs chosen by the family, always in the list */
+    /* Songs chosen by the family, always in the list: the first two, then the "SACRED" playlist (YouTube versions, in playlist order) */
+    const SACRED = ["7Fjx-llrcdE", "B0TDsWxp_a8", "PXxbEfhtDiM", "tkPoOvVnbRk", "Vi2XaiKhgiU", "Ec3LoKpGJxY", "5Lxzj2SFjkY", "yQzL3S1_1vE", "E58qLXBfLrs", "1aEImx74gLA", "LQ488QrqGE4", "MxEjnYdfLXU", "65QQwBrfznc", "jltN3fLFmTQ", "GF8aaTu2kg0", "Iy-dJwHVX84", "QwDk4Eo0dwo", "GHHzj6R_EnM", "ZhbdXSginkU", "fhNpsm5mil4", "0QydmrTTXog", "gPU7MNJu00A", "NnMuFqsmYSE", "W19umVlzfmI", "sk3rpYkiHe8", "kqjLhDnbPf4", "xheuZhFEuDA", "TUfuDKKGQxU", "1BlH1JZBeXI", "6CHs4x2uqcQ", "U-N8gJ4HdYc", "ZAz3rnLGthg", "ZtkNfC5Oymw", "W0VnPiyXSRQ", "AE8y25CcE6s", "BBAtAM7vtgc", "DSY7u8Jg9c0", "Ic5vxw3eijY", "6nBdw2RtstI", "GYE9H4SMq5E", "UHNxJt52OFc", "U93kSTdLfdY", "fYD7YsSRHOY", "4LgZZVGvEyE", "ENeWhozcreU", "j3EwWAMWM6Q", "xYFOA2GJuF4", "xgxEMRpEtQo", "Av4AsFPeQ9E", "_fr4SV4fGAw", "vCDZAWLzOJM", "JGmfS53Ug5o", "8OQo1nBPEBo", "kaDbWJvNtGo", "kSx7OL5-w2E", "-UPQTAlVLq4", "cimoNqiulUE", "qmJLeqExJUw", "zkhuZNZPinc", "RrsJj_eUJS4", "j1ngEIxopUU", "FnD72g8urKI", "JKeEoOPBZls", "UXy3LMN2fXw", "9_xcqC2ftTc", "3JIflaRG1RQ", "S8gfqs1-NuE", "HInIGGXhJHs", "2qbMBncJ8Ng", "NnOH3_NAw34", "lYhqKZRDVOI", "9hFqkIRV-Vg", "lXP8B2osm_c", "3fRTaJCXPA4", "-8PDChh6asQ", "ISj_j2h9UjA", "0HXFlBAojZI", "jy7yrpU_maM", "f_1uvkbDu_8", "qTnoWCM2-VU", "fC0CkG1ovZU", "-QiovlGJi_U", "GiqoknOr4z4", "H9ph1Bzt4kk", "qHPqGPG8zzM", "cGulK-ncFtI", "tt7gP_IW-1w", "BNzc6hG3yN4", "BoB8C6TC6uU", "_hDPUoUi6_s", "NjNBC4mC5y4", "GbmM5LnrO0w", "XEbDrIf7k9Y", "QDBlaWCxybY", "4UzxYA8fUKI", "_yHlFQqFLS0", "wrKKRYfU5o8", "96BuJM9YvGI", "yvtvUYXDNkQ", "NB5GWozXe74", "yOh7fVlQLZc", "PK9ruiebkys", "QfKBrsRBncI", "BfKmFYOuOQk", "TDzwRIw-ihc", "e9CuStZ9ynA", "mCsfI-rP63I", "6oHdAA3AqnE", "OeAxWQI8hng", "mX19AV35PhI", "A-bcVTbd7sA"];
+    ["fxdJInWWGtU", "Q8I8aL7uAqA", ...SACRED].forEach((t) => { if (!tracks.includes(t)) tracks.push(t); });
     let resume = null;
     try { resume = JSON.parse(sessionStorage.getItem("memorial-music") || "null"); sessionStorage.removeItem("memorial-music"); } catch (e) {}
     if (resume && Date.now() - resume.at < 120000 && tracks.includes(resume.id)) {
@@ -1110,7 +1113,7 @@ function openMemory(id, auto) {
     cols.append(c1, c2); t.append(cols);
   }
   const by = el("div", { class: "mby" }); by.appendChild(el("p", { class: "script" }, m.name)); if (m.relation) by.appendChild(el("p", { class: "rel" }, m.relation));
-  t.appendChild(by);
+  head.appendChild(by); /* the signature sits in the header, under the dates */
   panel.append(head, t);
   v.appendChild(panel);
   /* Each card gets a photo of its own shape: the widest photo takes the wide card in front,
