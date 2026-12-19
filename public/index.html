@@ -246,6 +246,12 @@ input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px soli
   .mview .mcount{display:none}
 }
 .mview .mbtn.del{border-color:rgba(255,160,140,.5)}
+.mview .mkey{position:absolute;top:76px;right:16px;z-index:8;width:min(340px,calc(100vw - 32px));box-sizing:border-box;padding:18px;border-radius:18px;background:rgba(18,14,11,.95);border:1px solid #4A3E35;display:flex;flex-direction:column;gap:12px;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.mview .mkey p{margin:0;font-size:14px;color:#D6C9B7}
+.mview .mkey input{height:48px;border-radius:12px;border:1px solid #4A3E35;background:#211A15;color:#F4EBDD;font:16px Inter,sans-serif;padding:0 14px}
+.mview .mkey div{display:flex;gap:8px}
+.mview .mkey button{flex:1;min-height:44px;border-radius:999px;border:0;background:#B4432F;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}
+.mview .mkey button.c{background:transparent;border:1px solid #4A3E35}
 .mview .mbtn.del.sure{background:#B4432F;border-color:#B4432F}
 .mview .mbtn.edit{width:auto;padding:0 18px;border-radius:999px;font:600 13px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;gap:8px}
 .sharecta{flex:1 1 420px;display:flex;flex-direction:column;gap:20px;align-items:flex-start;background:var(--card);border-radius:28px;padding:40px 36px}
@@ -432,6 +438,8 @@ LANG_READY.then(function () {
    SPANISH (shown in Mexico, or when the visitor chooses ES)
    ===================================================================== */
 const ES = {
+  "Only the family can delete memories. Enter the family key.": "Solo la familia puede borrar recuerdos. Escribe la clave de la familia.",
+  "Family key": "Clave de la familia", "Wrong family key": "Clave incorrecta", "Cancel": "Cancelar",
   "In Loving Memory of Iriam Ghabriel Arenas": "En memoria de Iriam Ghabriel Arenas",
   "His story": "Su historia", "Photos": "Fotos", "Service": "Servicio", "Memories": "Recuerdos", "Share a memory": "Comparte un recuerdo", "Add a memory": "Agrega un recuerdo",
   "Beautiful": "Hermosos", "And happy moments": "Y felices momentos", "Moments we hold close": "Momentos que guardamos",
@@ -1116,18 +1124,39 @@ function openMemory(id, auto) {
   const key = (() => { try { return JSON.parse(localStorage.getItem("memorial-mine") || "{}")[m.id]; } catch (e) { return null; } })();
   if (key) { const ed = el("a", { class: "mbtn edit", href: "/share.html?edit=" + encodeURIComponent(m.id) }, T("Edit")); bar.append(ed); }
   const famKey = (() => { try { return localStorage.getItem("memorial-key") || ""; } catch (e) { return ""; } })();
-  if (key || famKey) {
+  {
+    /* Delete: the phone that shared it, or the family. A browser without either key asks for the family key here, once. */
     const del = el("button", { type: "button", class: "mbtn edit del" }, T("Delete"));
     let armed = null;
-    del.addEventListener("click", async () => {
-      if (!armed) { del.textContent = T("Tap again to delete"); del.classList.add("sure"); armed = setTimeout(() => { armed = null; del.textContent = T("Delete"); del.classList.remove("sure"); }, 4000); clearTimeout(vTimer); return; }
-      clearTimeout(armed); del.disabled = true; del.textContent = T("Deleting…");
+    const doDelete = async (fam) => {
+      del.disabled = true; del.textContent = T("Deleting…");
       try {
-        const r = await fetch("/api/memories", { method: "DELETE", headers: { "Content-Type": "application/json", "x-admin-key": key ? "" : famKey }, body: JSON.stringify({ id: m.id, key: key || "" }) });
+        const r = await fetch("/api/memories", { method: "DELETE", headers: { "Content-Type": "application/json", "x-admin-key": key ? "" : fam }, body: JSON.stringify({ id: m.id, key: key || "" }) });
         const d = await r.json().catch(() => ({}));
+        if (r.status === 403 && !key) { try { localStorage.removeItem("memorial-key"); } catch (e) {} throw new Error(T("Wrong family key")); }
         if (!r.ok) throw new Error(LANG === "es" ? T("Couldn't delete it.") : (d.error || "Couldn't delete it."));
+        try { if (fam) localStorage.setItem("memorial-key", fam); } catch (e) {}
         removeMemory(m.id);
-      } catch (e2) { del.disabled = false; del.textContent = e2.message; }
+      } catch (e2) { del.disabled = false; del.textContent = e2.message; setTimeout(() => { del.textContent = T("Delete"); del.classList.remove("sure"); }, 3500); }
+    };
+    del.addEventListener("click", () => {
+      if (autoplay) { autoplay = false; setPlayIcon(); clearTimeout(vTimer); }
+      const fam = (() => { try { return localStorage.getItem("memorial-key") || ""; } catch (e) { return ""; } })();
+      if (!key && !fam) {
+        if (v.querySelector(".mkey")) return;
+        const box = el("form", { class: "mkey" });
+        box.innerHTML = '<p></p><input type="password" autocomplete="off" aria-label=""><div><button type="submit"></button><button type="button" class="c"></button></div>';
+        box.querySelector("p").textContent = T("Only the family can delete memories. Enter the family key.");
+        const inp = box.querySelector("input"); inp.setAttribute("aria-label", T("Family key")); inp.placeholder = T("Family key");
+        box.querySelector("[type=submit]").textContent = T("Delete");
+        box.querySelector(".c").textContent = T("Cancel");
+        box.querySelector(".c").addEventListener("click", () => box.remove());
+        box.addEventListener("submit", (e) => { e.preventDefault(); const k = inp.value.trim(); if (!k) return; box.remove(); doDelete(k); });
+        v.appendChild(box); inp.focus();
+        return;
+      }
+      if (!armed) { del.textContent = T("Tap again to delete"); del.classList.add("sure"); armed = setTimeout(() => { armed = null; del.textContent = T("Delete"); del.classList.remove("sure"); }, 4000); return; }
+      clearTimeout(armed); armed = null; doDelete(fam);
     });
     bar.append(del);
   }
