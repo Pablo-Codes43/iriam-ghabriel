@@ -255,13 +255,16 @@ input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px soli
 }
 .mview .mbtn.del{border-color:rgba(255,160,140,.5)}
 .mview .minv{position:absolute;inset:0;z-index:7;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#241C17,#0E0B09);animation:minvin 1.2s ease both;text-align:center;padding:24px}
-.mview .minv .in{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:640px}
-.mview .minv .k{margin:0;font-size:clamp(40px,5vw,64px);line-height:1;color:var(--accent);animation:minvglow 2.4s ease-in-out infinite}
-.mview .minv h3{margin:0;font-size:clamp(28px,4.2vw,56px);line-height:1;color:#fff}
-.mview .minv .qr{width:clamp(170px,24vh,260px);aspect-ratio:1;padding:16px;border-radius:20px;background:#F4EBDD;box-shadow:0 0 0 6px rgba(242,201,164,.25),0 24px 60px rgba(0,0,0,.5);animation:minvpulse 2.4s ease-in-out infinite}
+.mview .minv .in{display:flex;flex-direction:column;align-items:center;gap:16px;max-width:92vw}
+.mview .minv .k{margin:0;font-size:clamp(44px,5.3vw,96px);line-height:1;color:var(--accent);animation:minvglow 2.4s ease-in-out infinite}
+.mview .minv h3{margin:0;font-size:clamp(30px,4vw,76px);line-height:1;color:#fff}
+.mview .minv .h3b{margin:0;font-size:clamp(20px,2.5vw,46px);line-height:1;color:#D6C9B7}
+.mview .minv .qr{margin-top:12px;width:clamp(180px,32vh,380px);aspect-ratio:1;padding:16px;border-radius:20px;background:#F4EBDD;box-shadow:0 0 0 6px rgba(242,201,164,.25),0 24px 60px rgba(0,0,0,.5);animation:minvpulse 2.4s ease-in-out infinite}
 .mview .minv .qr svg{display:block;width:100%;height:100%}
 .mview .minv .u{margin:4px 0 0;font:600 clamp(18px,2vw,26px) Inter,sans-serif;letter-spacing:.02em;color:#F4EBDD}
-.mview .minv .h{margin:0;font-size:clamp(15px,1.4vw,19px);color:#D6C9B7;max-width:30em}
+.mview .minv .h{margin:0;font-size:clamp(17px,1.95vw,36px);color:#F4EBDD;max-width:34em}
+.mview .minv .h.en{color:#D6C9B7}
+.mview .minv .h.es{margin-top:16px}
 @keyframes minvin{from{opacity:0}to{opacity:1}}
 @keyframes minvpulse{0%,100%{box-shadow:0 0 0 6px rgba(242,201,164,.25),0 24px 60px rgba(0,0,0,.5)}50%{box-shadow:0 0 0 18px rgba(242,201,164,.08),0 24px 60px rgba(0,0,0,.5)}}
 @keyframes minvglow{0%,100%{opacity:1}50%{opacity:.6}}
@@ -1067,7 +1070,7 @@ function removeMemory(id) {
 
 /* ---------- Memory page: cinematic still ---------- */
 let pendingHash = (location.hash.match(/^#memory-(.+)$/) || [])[1] || null;
-let viewer = null, lastFocus = null, vTimer = null, autoplay = true, oldViews = [];
+let viewer = null, lastFocus = null, vTimer = null, autoplay = true, oldViews = [], shownSinceInvite = 0;
 const HOLD_MS = 9000;
 let photoTimer = null;
 function portraitUrl() {
@@ -1248,8 +1251,9 @@ function openMemory(id, auto) {
     const tick = () => {
       if (!viewer || viewer.el !== v) return;
       if (allMemories.length < 2 || Date.now() < Math.max(openedAt + minHold, readUntil)) { vTimer = setTimeout(tick, 1000); return; }
-      /* Between memories: about 10 seconds inviting everyone to share theirs, then the next memory */
-      showInvite(v, () => openMemory(allMemories[(idx + 1) % allMemories.length].id, true));
+      /* After every 3 memories: about 10 seconds inviting everyone to share theirs, then the next memory */
+      const next = () => openMemory(allMemories[(idx + 1) % allMemories.length].id, true);
+      if (++shownSinceInvite >= 3) { shownSinceInvite = 0; showInvite(v, next); } else next();
     };
     vTimer = setTimeout(tick, 1000);
   }
@@ -1259,10 +1263,7 @@ const QR_SVG = '<svg viewBox="0 0 33 33" xmlns="http://www.w3.org/2000/svg" shap
 function showInvite(v, then) {
   v.querySelectorAll(".minv").forEach((x) => x.remove());
   const box = el("div", { class: "minv", role: "note" });
-  box.innerHTML = '<div class="in"><p class="script k"></p><h3 class="wide"></h3><div class="qr">' + QR_SVG + '</div><p class="u">iriam-ghabriel.vercel.app</p><p class="h"></p></div>';
-  box.querySelector(".k").textContent = T("Share a memory");
-  box.querySelector("h3").textContent = T("Do you have a memory of Iriam?");
-  box.querySelector(".h").textContent = T("Scan with your phone. Your words and photos will appear here.");
+  box.innerHTML = '<div class="in"><p class="script k">Comparte un recuerdo · Share a memory</p><h3 class="wide">¿Tienes un recuerdo de Iriam?</h3><p class="wide h3b">Have a memory of Iriam?</p><div class="qr">' + QR_SVG + '</div><p class="h es" lang="es">Escanea con tu celular. Tus palabras y fotos aparecerán aquí.</p><p class="h en" lang="en">Scan with your phone. Your words and photos will appear here.</p></div>';
   v.appendChild(box);
   clearTimeout(vTimer);
   vTimer = setTimeout(() => { if (viewer && viewer.el === v && autoplay) then(); else box.remove(); }, 10000);
