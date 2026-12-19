@@ -85,8 +85,20 @@ async function readMemory(blob) {
   } catch { return null; }
 }
 
+// Memories the family asked to take down (test posts). Removed for good the next time the wall loads.
+const REMOVED_IDS = ['a1ad5f97-e3b9-40b3-8aff-19844f490c83'];
+
 async function getMemories(req) {
-  const found = await allMemoryBlobs();
+  let found = await allMemoryBlobs();
+  const gone = found.filter((b) => REMOVED_IDS.some((id) => b.pathname.endsWith(`-${id}.json`)));
+  if (gone.length) {
+    await Promise.all(gone.map(async (b) => {
+      const m = await readMemory(b);
+      const photos = m ? (Array.isArray(m.photos) ? m.photos : (m.photo ? [m.photo] : [])) : [];
+      await del([b.url, ...photos]).catch(() => del(b.url).catch(() => {}));
+    }));
+    found = found.filter((b) => !gone.includes(b));
+  }
   found.sort((a, b) => b.pathname.localeCompare(a.pathname));
   const blobs = found.slice(0, MAX_MEMORIES);
   const items = await Promise.all(blobs.map(readMemory));
