@@ -28,5 +28,22 @@
       "includeFiles": "api/_lib/**",
       "maxDuration": 30
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/zoom",
+      "destination": "https://us06web.zoom.us/j/89080329072?pwd=b5N7rbXBaDUVbNaInHl5vhbHI1H74I.1",
+      "permanent": false
+    },
+    {
+      "source": "/envivo",
+      "destination": "https://us06web.zoom.us/j/89080329072?pwd=b5N7rbXBaDUVbNaInHl5vhbHI1H74I.1",
+      "permanent": false
+    },
+    {
+      "source": "/live",
+      "destination": "https://us06web.zoom.us/j/89080329072?pwd=b5N7rbXBaDUVbNaInHl5vhbHI1H74I.1",
+      "permanent": false
+    }
+  ]
 }
