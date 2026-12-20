@@ -454,7 +454,7 @@ footer{padding:112px 24px 80px;text-align:center;display:flex;flex-direction:col
   </div>
   <div class="tbar" role="toolbar" aria-label="Music and display">
     <div class="yt" id="ytbox" title="Now playing"><div id="ytplayer"></div></div>
-    <div class="plsw" id="plsw" role="group" aria-label="Playlist" hidden><button type="button" data-p="iriam" aria-pressed="true">Iriam</button><button type="button" data-p="god" aria-pressed="false">God</button></div>
+    <div class="plsw" id="plsw" role="group" aria-label="Playlist" hidden><button type="button" data-p="iriam" aria-pressed="false">Iriam</button><button type="button" data-p="god" aria-pressed="true">God</button></div>
     <button type="button" class="tb play" id="mpill" aria-label="Play music" hidden><svg id="micon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></button>
     <button type="button" class="tb" id="mmin" aria-label="Minimize toolbar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
     <button type="button" class="tb" id="fsbtn" aria-label="Full screen" hidden><svg id="fsicon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -894,7 +894,7 @@ var photoSlots = {};
   const titleEl = document.getElementById("mtitle"), countEl = document.getElementById("mcount");
   const PLAY = "M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z";
   const PAUSE = "M6 5h4v14H6zM14 5h4v14h-4z";
-  let tracks = [], idx = 0, player = null, playing = false, apiLoading = null, startAt = 0, list = "iriam", LISTS = {};
+  let tracks = [], idx = 0, player = null, playing = false, apiLoading = null, startAt = 0, list = "god", LISTS = {};
   /* Switching language reloads the page: remember the song and the second it was at, and carry on from there */
   window.__saveMusic = () => {
     try { sessionStorage.setItem("memorial-music", JSON.stringify({ list, id: tracks[idx], t: player && player.getCurrentTime ? player.getCurrentTime() : 0, playing, at: Date.now() })); } catch (e) {}
