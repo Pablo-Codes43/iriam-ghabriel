@@ -891,6 +891,9 @@ var photoSlots = {};
   window.__saveMusic = () => {
     try { sessionStorage.setItem("memorial-music", JSON.stringify({ id: tracks[idx], t: player && player.getCurrentTime ? player.getCurrentTime() : 0, playing, at: Date.now() })); } catch (e) {}
   };
+  /* Any refresh too (a TV left running): keep the song and second saved, so the music carries on after a reload */
+  addEventListener("pagehide", () => { if (tracks.length && player) window.__saveMusic(); });
+  setInterval(() => { if (tracks.length && player && playing) window.__saveMusic(); }, 3000);
   function setUI() {
     pill.setAttribute("aria-label", playing ? T("Pause music") : T("Play music"));
     pill.title = playing ? T("Pause") : T("Play music");
@@ -962,7 +965,7 @@ var photoSlots = {};
     const SACRED = ["E58qLXBfLrs", "LQ488QrqGE4", "MxEjnYdfLXU", "jltN3fLFmTQ", "GHHzj6R_EnM", "kqjLhDnbPf4", "xheuZhFEuDA", "TUfuDKKGQxU", "1BlH1JZBeXI", "6CHs4x2uqcQ", "U-N8gJ4HdYc", "ZAz3rnLGthg", "ZtkNfC5Oymw", "AE8y25CcE6s", "DSY7u8Jg9c0", "Ic5vxw3eijY", "xgxEMRpEtQo", "3JIflaRG1RQ", "HInIGGXhJHs", "6oHdAA3AqnE"]; /* family-friendly picks from the playlist: no drug songs, nothing very explicit */
     ["fxdJInWWGtU", "Q8I8aL7uAqA", ...SACRED].forEach((t) => { if (!tracks.includes(t)) tracks.push(t); });
     let resume = null;
-    try { resume = JSON.parse(sessionStorage.getItem("memorial-music") || "null"); sessionStorage.removeItem("memorial-music"); } catch (e) {}
+    try { resume = JSON.parse(sessionStorage.getItem("memorial-music") || "null"); } catch (e) {}
     if (resume && Date.now() - resume.at < 120000 && tracks.includes(resume.id)) {
       idx = tracks.indexOf(resume.id); startAt = (resume.t || 0) + (resume.playing ? (Date.now() - resume.at) / 1000 : 0);
       if (!resume.playing) { pill.hidden = false; setUI(); return; } /* it was paused: stay paused */
