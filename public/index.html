@@ -313,6 +313,11 @@ body.locked .addfab{display:none}
 .mdock.started:hover .mcard,.mdock.started:focus-within .mcard,.mdock.started.open .mcard{opacity:1;transform:none;pointer-events:auto}
 .mcard .grow{flex:1;min-width:0}
 .mtitle{margin:0;font-size:14px;line-height:1.35;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plsw{display:flex;align-self:center;gap:2px;padding:3px;border:1px solid rgba(255,255,255,.18);border-radius:999px}
+.plsw[hidden]{display:none}
+.plsw button{border:0;background:none;color:#F4EBDD;font:600 11px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:9px 11px;border-radius:999px;cursor:pointer}
+.plsw button[aria-pressed="true"]{background:var(--accent);color:#18130F}
+.plsw button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .msub{margin:0 0 3px;font:600 11px/1 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mic{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
 .mic:hover{background:rgba(255,255,255,.08)}
@@ -449,6 +454,7 @@ footer{padding:112px 24px 80px;text-align:center;display:flex;flex-direction:col
   </div>
   <div class="tbar" role="toolbar" aria-label="Music and display">
     <div class="yt" id="ytbox" title="Now playing"><div id="ytplayer"></div></div>
+    <div class="plsw" id="plsw" role="group" aria-label="Playlist" hidden><button type="button" data-p="iriam" aria-pressed="true">Iriam</button><button type="button" data-p="god" aria-pressed="false">God</button></div>
     <button type="button" class="tb play" id="mpill" aria-label="Play music" hidden><svg id="micon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></button>
     <button type="button" class="tb" id="mmin" aria-label="Minimize toolbar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
     <button type="button" class="tb" id="fsbtn" aria-label="Full screen" hidden><svg id="fsicon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -888,10 +894,10 @@ var photoSlots = {};
   const titleEl = document.getElementById("mtitle"), countEl = document.getElementById("mcount");
   const PLAY = "M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z";
   const PAUSE = "M6 5h4v14H6zM14 5h4v14h-4z";
-  let tracks = [], idx = 0, player = null, playing = false, apiLoading = null, startAt = 0;
+  let tracks = [], idx = 0, player = null, playing = false, apiLoading = null, startAt = 0, list = "iriam", LISTS = {};
   /* Switching language reloads the page: remember the song and the second it was at, and carry on from there */
   window.__saveMusic = () => {
-    try { sessionStorage.setItem("memorial-music", JSON.stringify({ id: tracks[idx], t: player && player.getCurrentTime ? player.getCurrentTime() : 0, playing, at: Date.now() })); } catch (e) {}
+    try { sessionStorage.setItem("memorial-music", JSON.stringify({ list, id: tracks[idx], t: player && player.getCurrentTime ? player.getCurrentTime() : 0, playing, at: Date.now() })); } catch (e) {}
   };
   /* Any refresh too (a TV left running): keep the song and second saved, so the music carries on after a reload */
   addEventListener("pagehide", () => { if (tracks.length && player) window.__saveMusic(); });
@@ -900,7 +906,7 @@ var photoSlots = {};
     pill.setAttribute("aria-label", playing ? T("Pause music") : T("Play music"));
     pill.title = playing ? T("Pause") : T("Play music");
     icon.firstElementChild.setAttribute("d", playing ? PAUSE : PLAY);
-    countEl.textContent = (idx + 1) + " " + T("of") + " " + tracks.length;
+    countEl.textContent = (list === "god" ? "God" : "Iriam") + " · " + (idx + 1) + " " + T("of") + " " + tracks.length;
   }
   function loadApi() {
     if (window.YT && window.YT.Player) return Promise.resolve();
@@ -966,8 +972,21 @@ var photoSlots = {};
     /* Songs chosen by the family, always in the list: the first two, then the "SACRED" playlist (YouTube versions, in playlist order) */
     const SACRED = ["E58qLXBfLrs", "LQ488QrqGE4", "MxEjnYdfLXU", "jltN3fLFmTQ", "GHHzj6R_EnM", "kqjLhDnbPf4", "xheuZhFEuDA", "TUfuDKKGQxU", "1BlH1JZBeXI", "6CHs4x2uqcQ", "U-N8gJ4HdYc", "ZAz3rnLGthg", "ZtkNfC5Oymw", "AE8y25CcE6s", "DSY7u8Jg9c0", "Ic5vxw3eijY", "xgxEMRpEtQo", "3JIflaRG1RQ", "HInIGGXhJHs", "6oHdAA3AqnE"]; /* family-friendly picks from the playlist: no drug songs, nothing very explicit */
     ["fxdJInWWGtU", "Q8I8aL7uAqA", ...SACRED].forEach((t) => { if (!tracks.includes(t)) tracks.push(t); });
+    /* Two playlists to choose from in the music controls: "Iriam" (his songs) and "God" (worship) */
+    LISTS = { iriam: tracks.slice(), god: ["k7-AAbskl0s"] };
     let resume = null;
     try { resume = JSON.parse(sessionStorage.getItem("memorial-music") || "null"); } catch (e) {}
+    try { const saved = (resume && resume.list) || localStorage.getItem("memorial-list"); if (LISTS[saved]) list = saved; } catch (e) {}
+    tracks = LISTS[list];
+    const sw = document.getElementById("plsw");
+    const paintSw = () => sw.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.p === list ? "true" : "false"));
+    sw.hidden = false; paintSw();
+    sw.addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b || b.dataset.p === list || !LISTS[b.dataset.p]) return;
+      list = b.dataset.p; tracks = LISTS[list]; paintSw();
+      try { localStorage.setItem("memorial-list", list); } catch (x) {}
+      if (player && player.loadVideoById) { go(0); try { player.playVideo(); } catch (x) {} } else { idx = 0; startAt = 0; setUI(); start(); }
+    });
     if (resume && Date.now() - resume.at < 120000 && tracks.includes(resume.id)) {
       idx = tracks.indexOf(resume.id); startAt = (resume.t || 0) + (resume.playing ? (Date.now() - resume.at) / 1000 : 0);
       if (!resume.playing) { pill.hidden = false; setUI(); return; } /* it was paused: stay paused */
